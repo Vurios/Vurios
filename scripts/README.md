@@ -1,0 +1,49 @@
+# How this profile is drawn
+
+Every picture on the profile is an SVG written by the scripts in this folder.
+There are no dependencies: Node 18 or newer is all they need.
+
+| Command | What it draws |
+|---|---|
+| `node scripts/static.mjs` | the hero, the patches, the mission cards, the manifest, the link buttons and the footer, into `assets/` |
+| `GITHUB_TOKEN=$(gh auth token) node scripts/live.mjs` | the telemetry and the sky, into `dist/` |
+
+Both take `--freeze <seconds>` to hold every animation at one moment (handy
+for screenshots) and `--out <folder>` to write somewhere else.
+
+## What updates by itself
+
+`.github/workflows/sky.yml` runs `live.mjs` every morning at 08:00 Philippine
+time and force-pushes the result to the `output` branch, which the README
+links to, so no daily commits pile up on `main`.
+
+- **Telemetry** counts what is on the portfolio at <https://kim-deguzman.vercel.app>
+  (projects, hackathon podiums, honours, internships, certificates, the
+  Dean's List year). Add something there and the profile follows the next
+  morning. If the page cannot be read, the last known numbers in
+  `lib/portfolio.mjs` are used.
+- **GitHub numbers** (contributions, commits, busiest month, public repos,
+  languages, the star chart) come from the GitHub API, seen the way a
+  visitor sees them. Private work counts only if "Include private
+  contributions on my profile" is on in your GitHub settings.
+
+## Where to change things
+
+- Words, projects, honours, the tool matrix: `lib/content.mjs`
+- Pictures: `art/` (one file per picture)
+- Colours: `lib/theme.mjs` for the cards, the top of `art/hero.mjs` for the scene
+
+After editing, run `node scripts/static.mjs` and commit `assets/`.
+
+## Credits
+
+- Kuro's sprite sheet is the one on the portfolio, in the layout of
+  [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT, see
+  `data/ONEKO-LICENSE.txt`). The cells are stored as text in `data/kuro.json`.
+- [Departure Mono](https://departuremono.com) by Helena Zhang and
+  [Space Grotesk](https://github.com/floriankarsten/space-grotesk) by Florian
+  Karsten, both under the SIL Open Font License 1.1 (licenses in `fonts/`).
+  The files here are subsets.
+- Tool logos in the manifest: [Simple Icons](https://simpleicons.org) (CC0),
+  stored in `data/icons.json`.
+- Project screenshots in `data/covers/` are from the portfolio.
