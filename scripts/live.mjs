@@ -40,4 +40,4 @@ for (const [name, svg] of Object.entries(files)) {
 }
 const { weeks, ...summary } = gh;
 writeFileSync(join(out, "stats.json"), JSON.stringify({ at: now.toISOString(), portfolio: record, github: summary }, null, 2) + "\n");
-console.log(`portfolio numbers: ${record.source}; ${gh.total} contributions; ${gh.publicRepos} public repos`);
+console.log(`portfolio numbers: ${record.source}; ${gh.total} contributions (${gh.private} private); ${gh.publicRepos} public repos`);

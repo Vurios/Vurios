@@ -1,5 +1,7 @@
 // Reads the public picture of a GitHub account: the contribution calendar
-// for the last year, public repositories and their languages.
+// for the last year, public repositories and their languages. Private work
+// shows in the calendar as plain counts when the account shares it (or when
+// the token is the account's own); no private name is ever read.
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
@@ -71,6 +73,7 @@ export async function githubStats(login, token) {
   return {
     weeks,
     total: cc.contributionCalendar.totalContributions,
+    private: cc.restrictedContributionsCount,
     commits: cc.totalCommitContributions + cc.restrictedContributionsCount,
     activeDays: days.filter((d) => d.count > 0).length,
     longestStreak: best,

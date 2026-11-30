@@ -28,7 +28,10 @@ jobs:
       - name: Draw telemetry and the sky
         run: node --version && node scripts/live.mjs --out dist
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The calendar counts private work once the profile shares it
+          # ("Private contributions" in the graph's settings). An optional
+          # STATS_TOKEN secret, a token of the owner's own, reads it directly.
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           PROFILE_LOGIN: ${{ github.repository_owner }}
 
       - name: Publish to the output branch
