@@ -1,6 +1,6 @@
 // The hero: Kim's workshop, open late. A brick workshop on a quiet street,
 // with a neon sign on the roof, a lit garage with the workbench, an OPEN sign
-// in the window, a chalkboard on the pavement saying who is taking work, and
+// in the window, an A-frame board on the pavement saying what Kim is open to, and
 // a mailbox at the kerb with Kim's address beside it. A paper plane (your
 // idea) glides into the mailbox and the flag goes up; the monitor upstairs
 // starts typing and sparks fly at the bench; a bug gets out of the jar,
@@ -30,7 +30,10 @@ const LAMP = { x: 86, head: 91, bulb: 95, y: 57 }; // low enough to clear the ty
 const BOX = { x0: 131, x1: 142, y0: 81, y1: 88, post: 136 };
 const KURO = { x: 96, y: 67 }; // his sprite cell (32 x 32, one canvas pixel a dot)
 const JAR = { x: 186, y: 77 };
-const BOARD = { x0: 16, x1: 72, y0: 61, y1: 87 }; // the chalkboard on the pavement
+// the A-frame board on the pavement, under the name: its chalk face (the
+// frame is a pixel narrower each side at the top), a header with a handle
+// above it, and legs splayed out to the kerb
+const BOARD = { x0: 16, x1: 64, y0: 63, y1: 88 };
 // Where the bug hangs in the air, just out of reach of Kuro's paw (the paw's
 // tip lands on canvas x 96, row 83, in the strike frame of his swat)
 const HOVER = { x: 87, y: 79 };
@@ -515,21 +518,33 @@ function paintBack(T, night) {
   px.rect(l.head, l.y, 8, 3, T.postD);
   px.rect(l.head + 1, l.y + 3, 6, 1, T.bulb);
 
-  // ---- the chalkboard on the pavement: a wooden frame on two legs
+  // ---- the A-frame board on the pavement: legs first, then the face
   const s = BOARD;
-  px.rect(s.x0 + 4, s.y1, 2, FLOOR - s.y1, T.wood.leg);
-  px.rect(s.x1 - 6, s.y1, 2, FLOOR - s.y1, T.wood.leg);
-  px.rect(s.x0 + 3, FLOOR - 1, 4, 1, T.wood.side);
-  px.rect(s.x1 - 7, FLOOR - 1, 4, 1, T.wood.side);
-  px.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0, T.wood.side);
-  px.rect(s.x0, s.y0, s.x1 - s.x0, 1, T.wood.top);
-  px.rect(s.x0 + 2, s.y0 + 2, s.x1 - s.x0 - 4, s.y1 - s.y0 - 4, T.chalk.b);
+  const inset = (y) => Math.round(((s.y1 - y) / (s.y1 - s.y0)) * 1.5); // the taper
+  // the back legs, behind, then the front legs splayed out to the kerb
+  for (let y = s.y1; y < FLOOR; y++) {
+    const o = Math.floor((y - s.y1) / 3);
+    px.rect(s.x0 + 5 + o, y, 2, 1, T.wood.leg);
+    px.rect(s.x1 - 7 - o, y, 2, 1, T.wood.leg);
+  }
+  for (let y = s.y1; y < FLOOR; y++) {
+    const o = Math.floor((y - s.y1) / 3);
+    px.rect(s.x0 + 1 - o, y, 2, 1, T.wood.side);
+    px.rect(s.x1 - 3 + o, y, 2, 1, T.wood.side);
+  }
+  // the header, with its handle cut through
+  px.rect(s.x0 + 4, s.y0 - 4, s.x1 - s.x0 - 8, 4, T.wood.side);
+  px.rect(s.x0 + 4, s.y0 - 4, s.x1 - s.x0 - 8, 1, T.wood.top);
+  px.rect((s.x0 + s.x1) / 2 - 5, s.y0 - 3, 10, 2, T.frame);
+  // the frame, a pixel narrower each side at the top, and the chalk face
+  for (let y = s.y0; y < s.y1; y++) {
+    const i = inset(y);
+    px.rect(s.x0 + i, y, s.x1 - s.x0 - 2 * i, 1, y === s.y0 ? T.wood.top : T.wood.side);
+    if (y > s.y0 + 1 && y < s.y1 - 2) px.rect(s.x0 + i + 2, y, s.x1 - s.x0 - 2 * i - 4, 1, T.chalk.b);
+  }
   // old chalk, wiped but not gone
   const rc = rng(5);
-  for (let i = 0; i < 26; i++) px.set(s.x0 + 3 + Math.floor(rc() * (s.x1 - s.x0 - 6)), s.y0 + 3 + Math.floor(rc() * (s.y1 - s.y0 - 6)), T.chalk.dust);
-  // a chalk tray along the bottom
-  px.rect(s.x0 + 1, s.y1 - 1, s.x1 - s.x0 - 2, 1, T.wood.top);
-  px.rect(s.x0 + 8, s.y1 - 2, 4, 1, T.chalk.t);
+  for (let i = 0; i < 22; i++) px.set(s.x0 + 4 + Math.floor(rc() * (s.x1 - s.x0 - 8)), s.y0 + 3 + Math.floor(rc() * (s.y1 - s.y0 - 6)), T.chalk.dust);
 
   // ---- the mailbox (its flag moves, so it is drawn later)
   const b = BOX;
@@ -619,15 +634,29 @@ function mailFlag(T, css) {
 
 function plane(T, css) {
   const art = sprite(PLANE, T.plane).toSVG(P);
-  const path = [
-    [0, u(-16), u(60)],
-    [AT.plane[0], u(-16), u(60), "ease-in-out"],
-    [3.2, u(34), u(57), "ease-in-out"],
-    [4.0, u(86), u(66), "ease-in-out"],
-    [4.5, u(118), u(76), "ease-in"],
-    [AT.plane[1], u(BOX.x0 + 1), u(BOX.y0 + 1)],
-    [LOOP, u(BOX.x0 + 1), u(BOX.y0 + 1)],
-  ];
+  // One glide with no stops: a smooth curve through the waypoints, sampled
+  // densely, the speed easing off only as it reaches the mailbox
+  const way = [[-16, 60], [34, 57], [86, 66], [118, 76], [BOX.x0 + 1, BOX.y0 + 1]];
+  const curve = [];
+  for (let i = 0; i < way.length - 1; i++) {
+    const [p0, p1, p2, p3] = [way[i - 1] ?? way[i], way[i], way[i + 1], way[i + 2] ?? way[i + 1]];
+    for (let k = 0; k < 8; k++) {
+      const t = k / 8;
+      const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      curve.push([cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  curve.push(way.at(-1));
+  const len = [0];
+  for (let i = 1; i < curve.length; i++) len.push(len[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]));
+  const [t0, t1] = AT.plane;
+  const path = [[0, u(way[0][0]), u(way[0][1])]];
+  curve.forEach(([x, y], i) => {
+    const f = len[i] / len.at(-1); // share of the way flown
+    const tau = 1 - Math.pow(1 - f, 1 / 1.6); // ease-out: it arrives gently
+    path.push([t0 + tau * (t1 - t0), u(x), u(y)]);
+  });
+  path.push([LOOP, u(BOX.x0 + 1), u(BOX.y0 + 1)]);
   return during(css, "plane-on", [AT.plane], moving(css, "plane-go", path, art));
 }
 
@@ -723,17 +752,23 @@ function moths(T, css) {
   );
 }
 
-/** Who is taking work, in chalk, with a live dot. */
+/** What Kim is open to, in chalk, with a live dot and an arrow to the mailbox. */
 function chalkboard(T, css) {
   const cx = u((BOARD.x0 + BOARD.x1) / 2);
+  const y0 = u(BOARD.y0);
   const line = (y, size, fill, text, extra = "") =>
     `<text class="m" x="${cx}" y="${y}" font-size="${size}" text-anchor="middle" letter-spacing="1" fill="${fill}"${extra}>${esc(text)}</text>`;
+  // the arrow, drawn in chalk: a shaft and a head pointing at the mailbox
+  const ay = y0 + 79;
+  const arrow =
+    `<path d="M${cx - 34} ${ay}h62M${cx + 20} ${ay - 7}l8 7-8 7" fill="none" stroke="${T.chalk.t}" stroke-opacity=".8" ` +
+    `stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>`;
   return (
-    `<circle cx="${cx - 52}" cy="${u(BOARD.y0) + 15}" r="3.5" fill="${T.live}" style="${anim("pulse", 1.8, { timing: "ease-in-out" })}"/>` +
-    line(u(BOARD.y0) + 19, 12, T.chalk.hi, "NOW TAKING", ` dx="6"`) +
-    line(u(BOARD.y0) + 42, 15, T.chalk.t, "FREELANCE") +
-    line(u(BOARD.y0) + 62, 15, T.chalk.t, "+ INTERNSHIPS") +
-    `<path d="M${cx - 40} ${u(BOARD.y0) + 72}h80" stroke="${T.chalk.t}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 4"/>`
+    `<circle cx="${cx - 33}" cy="${y0 + 18}" r="3.5" fill="${T.live}" style="${anim("pulse", 1.8, { timing: "ease-in-out" })}"/>` +
+    line(y0 + 22, 12, T.chalk.hi, "OPEN TO", ` dx="7"`) +
+    line(y0 + 44, 15, T.chalk.t, "FREELANCE") +
+    line(y0 + 64, 15, T.chalk.t, "& INTERNSHIPS") +
+    arrow
   );
 }
 
@@ -946,9 +981,9 @@ export function hero(mode) {
     title: "Adrian Kim P. De Guzman",
     desc:
       `${scene}: Kim's workshop, a brick building on a quiet street with a sign on the roof that reads KIM'S WORKSHOP, ` +
-      `a garage with a workbench, tools and a laptop, an OPEN sign in the window, a chalkboard on the pavement that reads ` +
-      `NOW TAKING FREELANCE + INTERNSHIPS, and a mailbox at the kerb beside the address ${contact.email}. A paper plane, ` +
-      `your idea, glides into the mailbox and the flag goes up. The monitor upstairs starts typing and sparks fly at the ` +
+      `a garage with a workbench, tools and a laptop, an OPEN sign in the window, an A-frame board on the pavement that reads ` +
+      `OPEN TO FREELANCE & INTERNSHIPS with an arrow to the mailbox at the kerb, beside the address ${contact.email}. ` +
+      `A paper plane, your idea, glides into the mailbox and the flag goes up. The monitor upstairs starts typing and sparks fly at the ` +
       `bench. A bug escapes from a jar, circles the street lamp and hangs in front of Kuro the black cat, who winds up and ` +
       `swats it out of the air: it lands on its back, and the verdict reads BUG FIXED. ` +
       `Text: Adrian Kim P. De Guzman, full-stack developer, mobile developer, QA tester. ${person.status.toLowerCase()}.`,
