@@ -50,6 +50,18 @@ const AT = {
 };
 const LIFT = 600; // how far the rocket climbs, in SVG units
 
+// What ships: one real project a loop. The app's screen (6 x 5, from column 1
+// of row 2) shows which one, and each launch lights that project's star in a
+// constellation of shipped work. The five loops make one super cycle.
+const PROJECTS = [
+  { name: "PIECES OF HOME", star: [150, 20], label: [5.5, 1, "start"], screen: ["KKKKWK", "KyyKKK", "KyyKKK", "ggKKgg", "gggggg"] },
+  { name: "DEVTAYO", star: [161, 8], label: [5.5, 1, "start"], screen: ["WWWWWW", "WAWyWg", "WWWWWW", "WAAAAW", "WAAWWW"] },
+  { name: "SARO", star: [174, 16], label: [5.5, 1, "start"], screen: ["gggAgg", "ggrgAg", "grrrgA", "ggrggA", "gggggA"] },
+  { name: "ARGUSPH", star: [188, 4], label: [-5, 1, "end"], screen: ["WWWWWW", "WAAAWr", "WAyAWW", "WAAAWr", "WWWWWW"] },
+  { name: "BOOK COLLECTION", star: [202, 12], label: [0.5, 7.5, "middle"], screen: ["WWWWWW", "WrWWWW", "WryWgW", "WryAgW", "WWWWWW"] },
+];
+const SUPER = LOOP * PROJECTS.length;
+
 // ------------------------------------------------------------- palettes
 const THEMES = {
   night: {
@@ -519,6 +531,15 @@ function treads(T, css) {
   );
 }
 
+/** The app with each project's screen, one per loop of the super cycle. */
+function appVariants(T, css, x, y) {
+  return PROJECTS.map((p, k) => {
+    const rows = APP.map((row, r) => (r >= 2 && r <= 6 ? row[0] + p.screen[r - 2] + row.slice(7) : row));
+    css.push(stepKeyframes(`appv${k}`, SUPER, [[k * LOOP, (k + 1) * LOOP]]));
+    return `<g style="opacity:${k ? 0 : 1};${anim(`appv${k}`, SUPER, { timing: "step-end" })}">${sprite(rows, T.app).toSVG(P, { x, y })}</g>`;
+  }).join("");
+}
+
 function items(T, css, night) {
   const at = (x, rows) => [u(x), u(ITEM_Y + 10 - rows.length)];
   let out = "";
@@ -558,7 +579,7 @@ function items(T, css, night) {
   css.push(timedKeyframes("app-fade", LOOP, [[0, 0], [AT.app[0], 1], [AT.load, 1], [AT.app[1], 0], [LOOP, 0]], "opacity"));
   out +=
     `<g style="opacity:1;${anim("app-fade", LOOP, { timing: "step-end" })}">` +
-    moving(css, "app-go", appPath, sprite(APP, T.app).toSVG(P, { x: ax, y: ay }), { still: [u(28), 0] }) +
+    moving(css, "app-go", appPath, appVariants(T, css, ax, ay), { still: [u(28), 0] }) +
     `</g>`;
   return out;
 }
@@ -749,16 +770,49 @@ function launchSite(T, css) {
   return out;
 }
 
-/** Where the rocket left the picture, a new star. */
+/**
+ * The constellation of shipped work. Every star waits dim; when its project
+ * lifts off, a spark falls from where the rocket left, the star lights with a
+ * ring, its name shows for a moment, and a dashed line joins it to the last.
+ * After the fifth launch the sky resets for the next super cycle. At rest
+ * (reduced motion), all five are lit and joined.
+ */
 function shipped(T, css, night) {
-  const x = u(185);
-  const y = 34;
-  const star =
-    `<g fill="${night ? "#fff6c8" : T.accent}"><rect x="${x - 2}" y="${y - 10}" width="4" height="20" opacity=".6"/><rect x="${x - 10}" y="${y - 2}" width="20" height="4" opacity=".6"/><rect x="${x - 4}" y="${y - 4}" width="8" height="8"/></g>`;
-  css.push(timedKeyframes("ring", LOOP, [[0, "scale(.2)"], [AT.shipped, "scale(.2)"], [AT.shipped + 0.7, "scale(2.4)"], [LOOP, "scale(2.4)"]]));
-  const ring = during(css, "ring-on", [[AT.shipped, AT.shipped + 0.7]], `<g transform="translate(${x} ${y})"><g style="${anim("ring", LOOP, { timing: "ease-out" })}"><circle r="10" fill="none" stroke="${night ? "#fff6c8" : T.accent}" stroke-width="2"/></g></g>`);
-  const label = during(css, "shipped-word", [[AT.shipped + 0.2, AT.descent[0] + 0.8]], `<text class="m" x="${x + 18}" y="${y + 4}" font-size="11" letter-spacing="1.8" fill="${night ? "#fff6c8" : T.accent}">SHIPPED</text>`);
-  return during(css, "star-on", [[AT.shipped, LOOP - 0.3]], star, { still: true }) + ring + label;
+  const lit = night ? "#fff6c8" : T.accent;
+  const dim = night ? "#4a5390" : "#ffffff";
+  const line = night ? "#8f9cff" : "#ffffff";
+  const c = ([x, y]) => [u(x) + P / 2, u(y) + P / 2];
+  let out = "";
+  PROJECTS.forEach((p, k) => {
+    const [cx, cy] = c(p.star);
+    const t0 = n2(k * LOOP + AT.shipped);
+    if (k) {
+      const [px0, py0] = c(PROJECTS[k - 1].star);
+      css.push(stepKeyframes(`sl${k}`, SUPER, [[t0, SUPER - 0.3]], "opacity", 0.75, 0));
+      out += `<path d="M${px0} ${py0}L${cx} ${cy}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="4 6" style="opacity:.75;${anim(`sl${k}`, SUPER, { timing: "step-end" })}"/>`;
+    }
+    out += `<rect x="${cx - 2}" y="${cy - 2}" width="4" height="4" fill="${dim}" opacity="${night ? 1 : 0.55}"/>`;
+    const star =
+      `<g fill="${lit}"><rect x="${cx - 2}" y="${cy - 10}" width="4" height="20" opacity=".6"/>` +
+      `<rect x="${cx - 10}" y="${cy - 2}" width="20" height="4" opacity=".6"/><rect x="${cx - 4}" y="${cy - 4}" width="8" height="8"/></g>`;
+    css.push(stepKeyframes(`ss${k}`, SUPER, [[t0, SUPER - 0.3]]));
+    out += `<g style="opacity:1;${anim(`ss${k}`, SUPER, { timing: "step-end" })}">${star}</g>`;
+    // the ring
+    css.push(timedKeyframes(`sr${k}`, SUPER, [[0, "scale(.2)"], [t0, "scale(.2)", "ease-out"], [t0 + 0.7, "scale(2.4)"], [SUPER, "scale(2.4)"]]));
+    css.push(stepKeyframes(`so${k}`, SUPER, [[t0, t0 + 0.7]]));
+    out += `<g style="opacity:0;${anim(`so${k}`, SUPER, { timing: "step-end" })}"><g transform="translate(${cx} ${cy})"><g style="${anim(`sr${k}`, SUPER)}"><circle r="10" fill="none" stroke="${lit}" stroke-width="2"/></g></g></g>`;
+    // the spark that falls from where the rocket left
+    const from = `translate(${u(185) + 2}px,-24px)`;
+    const to = `translate(${cx}px,${cy}px)`;
+    css.push(timedKeyframes(`sc${k}`, SUPER, [[0, from], [n2(t0 - 0.6), from, "ease-in"], [t0, to], [SUPER, to]]));
+    css.push(stepKeyframes(`sco${k}`, SUPER, [[n2(t0 - 0.6), t0]]));
+    out += `<g style="opacity:0;${anim(`sco${k}`, SUPER, { timing: "step-end" })}"><g style="${anim(`sc${k}`, SUPER)}"><rect x="-3" y="-3" width="6" height="6" fill="${lit}"/><rect x="-2" y="-14" width="4" height="10" fill="${lit}" opacity=".45"/></g></g>`;
+    // its name, for a moment, where it crosses no line
+    const [lx, ly, anchor] = p.label;
+    css.push(stepKeyframes(`sw${k}`, SUPER, [[n2(t0 + 0.2), n2(k * LOOP + AT.descent[0] + 0.8)]]));
+    out += `<g style="opacity:0;${anim(`sw${k}`, SUPER, { timing: "step-end" })}"><text class="m" x="${n2(cx + u(lx))}" y="${n2(cy + u(ly))}" text-anchor="${anchor}" font-size="11" letter-spacing="1.6" fill="${lit}">${esc(p.name)}</text></g>`;
+  });
+  return out;
 }
 
 function stageLabels(T, css) {
@@ -786,7 +840,7 @@ function sparkle(T, css) {
   for (let i = 0; i < 30; i++) {
     const x = Math.floor(r() * W);
     const y = 2 + Math.floor(r() * 56);
-    if ((x - 234) ** 2 + (y - 15) ** 2 < 17 ** 2 || (x < 142 && y > 4 && y < 60) || (x > 170 && x < 200)) continue;
+    if ((x - 234) ** 2 + (y - 15) ** 2 < 17 ** 2 || (x < 142 && y > 4 && y < 60) || (x > 170 && x < 200) || (x > 142 && x < 212 && y < 26)) continue;
     const big = r() < 0.35;
     const style = anim("tw", n2(2.2 + r() * 3.4), { delay: -n2(r() * 5), timing: "ease-in-out" });
     out += big
@@ -796,28 +850,12 @@ function sparkle(T, css) {
   return out;
 }
 
-/** A cat-head constellation, for whoever looks closely. */
-function constellation(T, css) {
-  const pts = [[150, 10], [153, 1], [159, 6], [165, 1], [168, 10], [165, 16], [159, 18], [153, 16]];
-  const eyes = [[156, 10], [162, 10]];
-  const c = (v) => u(v) + P / 2;
-  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${c(x)} ${c(y)}`).join("") + "Z";
-  css.push(`@keyframes cn{0%,100%{opacity:.18}45%,60%{opacity:.5}}`);
-  const stars = [...pts, ...eyes].map(([x, y]) => `<rect x="${u(x)}" y="${u(y)}" width="${P}" height="${P}"/>`).join("");
-  return (
-    `<g style="${anim("cn", 14, { timing: "ease-in-out" })}"><path d="${d}" fill="none" stroke="#8f9cff" stroke-width="1.5" stroke-dasharray="3 5"/></g>` +
-    `<g fill="${T.stars[3]}">${stars}</g>` +
-    `<text class="m" x="${u(150)}" y="${u(25)}" font-size="11" letter-spacing="2" fill="#5d66a6">FELIS KURO</text>`
-  );
-}
-
 function skyLife(T, css, night) {
   if (night) {
     css.push(timedKeyframes("sat", 52, [[0, "translate(-20px,0)"], [52, "translate(1020px,-18px)"]]));
     css.push(`@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}`);
     return (
       sparkle(T, css) +
-      constellation(T, css) +
       `<g style="transform:translate(-20px,0);${anim("sat", 52)}"><rect x="0" y="16" width="3" height="3" fill="#dfe6ff" style="${anim("blink", 1.4)}"/></g>`
     );
   }
@@ -977,7 +1015,9 @@ export function hero(mode) {
     desc:
       `${scene}: a little launch site where ideas become products. A paper plane labelled "your idea" lands on a conveyor, ` +
       `passes through DESIGN and BUILD, and is checked at TEST, where Kuro the black cat swats the bug that crawls out. ` +
-      `Then it is loaded into a rocket that launches off the top of the picture, leaves a new star behind, and lands again. ` +
+      `Then it is loaded into a rocket that launches off the top of the picture and lands again. Each loop ships one of Kim's ` +
+      `projects (Pieces of Home, DevTayo, SARO, ARGUSPH, Book Collection): the app's screen changes, and every launch lights ` +
+      `that project's star in a constellation of shipped work. ` +
       `Text: Adrian Kim P. De Guzman, full-stack developer, mobile developer, QA tester. ${person.status.toLowerCase()}.`,
     css: fontCSS(["mono"]) + css.join("") + reducedMotion,
     defs,
