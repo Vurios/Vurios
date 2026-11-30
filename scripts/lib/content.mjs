@@ -10,7 +10,7 @@ export const person = {
 export const links = [
   { id: "portfolio", label: "PORTFOLIO", href: "https://kim-deguzman.vercel.app" },
   { id: "email", label: "EMAIL", href: "mailto:deguzmanadriankim@gmail.com" },
-  { id: "linkedin", label: "LINKEDIN", href: "https://www.linkedin.com/in/adrian-kim-de-guzman-2b3683367/" },
+  { id: "linkedin", label: "LINKEDIN", href: "https://www.linkedin.com/in/adrian-kim-de-guzman/" },
   { id: "resume", label: "RESUME", href: "https://kim-deguzman.vercel.app/resume.pdf" },
 ];
 
@@ -20,7 +20,7 @@ export const about = {
   meta: "FULL-STACK · MOBILE · QA",
   headline: "I build web and mobile apps, from first sketch to launch day.",
   body:
-    "Full-stack and mobile developer, QA tester and IT student at Bicol University Polangui. " +
+    "Full-stack and mobile developer, QA tester and IT student. " +
     "I plan, design, build and test the whole product, with AI where it genuinely helps.",
   openTo: ["FREELANCE", "INTERNSHIPS", "COLLABORATIONS"],
   award: {

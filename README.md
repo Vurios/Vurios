@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://kim-deguzman.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-portfolio-night.svg"><img src="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-portfolio-day.svg" width="200" alt="Portfolio"></picture></a>
   <a href="mailto:deguzmanadriankim@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-email-night.svg"><img src="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-email-day.svg" width="200" alt="Email"></picture></a>
-  <a href="https://www.linkedin.com/in/adrian-kim-de-guzman-2b3683367/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-linkedin-night.svg"><img src="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-linkedin-day.svg" width="200" alt="LinkedIn"></picture></a>
+  <a href="https://www.linkedin.com/in/adrian-kim-de-guzman/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-linkedin-night.svg"><img src="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-linkedin-day.svg" width="200" alt="LinkedIn"></picture></a>
   <a href="https://kim-deguzman.vercel.app/resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-resume-night.svg"><img src="https://raw.githubusercontent.com/Vurios/Vurios/main/assets/link-resume-day.svg" width="200" alt="Resume"></picture></a>
 </p>
 
