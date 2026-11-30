@@ -327,6 +327,34 @@ function moving(css, name, points, inner, { still = [0, 0] } = {}) {
   css.push(timedKeyframes(name, LOOP, points.map(([t, x, y, e]) => [t, `translate(${n2(x)}px,${n2(y)}px)`, e])));
   return `<g style="transform:translate(${still[0]}px,${still[1]}px);${anim(name, LOOP)}">${inner}</g>`;
 }
+/** A smooth curve through the waypoints (Catmull-Rom), `per` points a stretch. */
+function glide(way, per = 8) {
+  const out = [];
+  for (let i = 0; i < way.length - 1; i++) {
+    const [a, b, c, d] = [way[i - 1] ?? way[i], way[i], way[i + 1], way[i + 2] ?? way[i + 1]];
+    for (let k = 0; k < per; k++) {
+      const t = k / per;
+      const cr = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+      out.push([cr(a[0], b[0], c[0], d[0]), cr(a[1], b[1], c[1], d[1])]);
+    }
+  }
+  out.push(way.at(-1));
+  return out;
+}
+/**
+ * Keyframes [time, x, y] along a dense curve from t0 to t1. `progress` maps
+ * the share of the way flown (0..1) to the share of the time taken, so the
+ * speed changes only as smoothly as that easing does: no stops between
+ * waypoints.
+ */
+function flight(curve, t0, t1, progress) {
+  const len = [0];
+  for (let i = 1; i < curve.length; i++) len.push(len[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]));
+  return curve.map(([x, y], i) => [t0 + progress(len[i] / len.at(-1)) * (t1 - t0), u(x), u(y)]);
+}
+const easeOutTime = (f) => 1 - Math.pow(1 - f, 1 / 1.6); // fast in, gentle arrival
+const easeInOutTime = (f) => Math.acos(1 - 2 * f) / Math.PI; // gentle start and arrival
+
 /** Windows of [a, b) every `step` seconds from t0 to t1, `on` seconds long. */
 function every(t0, t1, step, on, phase = 0) {
   const out = [];
@@ -634,29 +662,9 @@ function mailFlag(T, css) {
 
 function plane(T, css) {
   const art = sprite(PLANE, T.plane).toSVG(P);
-  // One glide with no stops: a smooth curve through the waypoints, sampled
-  // densely, the speed easing off only as it reaches the mailbox
+  // One glide with no stops, the speed easing off only at the mailbox
   const way = [[-16, 60], [34, 57], [86, 66], [118, 76], [BOX.x0 + 1, BOX.y0 + 1]];
-  const curve = [];
-  for (let i = 0; i < way.length - 1; i++) {
-    const [p0, p1, p2, p3] = [way[i - 1] ?? way[i], way[i], way[i + 1], way[i + 2] ?? way[i + 1]];
-    for (let k = 0; k < 8; k++) {
-      const t = k / 8;
-      const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
-      curve.push([cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]);
-    }
-  }
-  curve.push(way.at(-1));
-  const len = [0];
-  for (let i = 1; i < curve.length; i++) len.push(len[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]));
-  const [t0, t1] = AT.plane;
-  const path = [[0, u(way[0][0]), u(way[0][1])]];
-  curve.forEach(([x, y], i) => {
-    const f = len[i] / len.at(-1); // share of the way flown
-    const tau = 1 - Math.pow(1 - f, 1 / 1.6); // ease-out: it arrives gently
-    path.push([t0 + tau * (t1 - t0), u(x), u(y)]);
-  });
-  path.push([LOOP, u(BOX.x0 + 1), u(BOX.y0 + 1)]);
+  const path = [[0, u(way[0][0]), u(way[0][1])], ...flight(glide(way), AT.plane[0], AT.plane[1], easeOutTime), [LOOP, u(BOX.x0 + 1), u(BOX.y0 + 1)]];
   return during(css, "plane-on", [AT.plane], moving(css, "plane-go", path, art));
 }
 
@@ -693,28 +701,24 @@ function bug(T, css) {
   // in the jar, waiting (half size, it is far away on the bench)
   const jarBug = sprite(BUG[1], pal).toSVG(P / 2, { x: u(JAR.x + 1) + 1, y: u(JAR.y + 2) });
   const inJar = during(css, "bug-jar", [[0, AT.bugOut], [AT.back, LOOP]], jarBug, { still: true });
-  // out of the jar and the garage, twice round the lamp, then down to hang
-  // in front of Kuro, buzzing, until the paw lands
+  // out of the jar and the garage, round the lamp and a quarter more, then
+  // down to hang in front of Kuro: one smooth flight timed by distance, so
+  // it never stalls at a turn, then a small buzzing hover until the paw lands
   const c = [LAMP.bulb - 4, LAMP.y + 2];
   const H = HOVER;
-  const path = [
-    [0, u(JAR.x), u(JAR.y)],
-    [AT.bugOut, u(JAR.x), u(JAR.y), "ease-out"],
-    [10.8, u(168), u(66), "ease-in-out"],
-    [11.6, u(138), u(56), "ease-in-out"],
-    [12.1, u(c[0] + 9), u(c[1])],
-    [12.4, u(c[0]), u(c[1] - 7)],
-    [12.7, u(c[0] - 9), u(c[1])],
-    [13.0, u(c[0]), u(c[1] + 7)],
-    [13.3, u(c[0] + 9), u(c[1])],
-    [13.6, u(c[0]), u(c[1] - 7), "ease-in"],
-    [AT.hover, u(H.x - 2), u(H.y - 6), "ease-out"],
-    [14.3, u(H.x), u(H.y - 1)],
-    [14.45, u(H.x - 1), u(H.y + 1)],
-    [14.6, u(H.x + 1), u(H.y - 1)],
-    [AT.hit, u(H.x), u(H.y)],
-    [LOOP, u(H.x), u(H.y)],
-  ];
+  const lap = [];
+  for (let k = 0; k <= 15; k++) {
+    const a = (k / 12) * Math.PI * 2; // twelve points a lap, anticlockwise on screen
+    lap.push([c[0] + 9 * Math.cos(a), c[1] - 7 * Math.sin(a)]);
+  }
+  const way = [[JAR.x, JAR.y], [168, 66], [138, 56], ...lap, [H.x - 2, H.y - 6], [H.x, H.y - 1]];
+  const settle = AT.hover + 0.2;
+  const path = [[0, u(JAR.x), u(JAR.y)], ...flight(glide(way, 6), AT.bugOut, settle, easeInOutTime)];
+  for (let k = 1; k <= 14; k++) {
+    const f = k / 14; // the buzz: a small wobble that drifts onto the spot
+    path.push([settle + f * (AT.hit - settle), u(H.x + Math.sin(f * Math.PI * 4) * 1.2), u(H.y - 1 + f + Math.sin(f * Math.PI * 6) * 0.8)]);
+  }
+  path.push([LOOP, u(H.x), u(H.y)]);
   const flying = during(css, "bug-fly", [[AT.bugOut, AT.hit]], moving(css, "bug-go", path, frames));
   // the hit, where paw meets bug
   const hit = during(css, "hit", [[AT.hit, AT.hit + 0.26]], sprite(HIT, { W: "#ffffff", Y: T.spark }).toSVG(P, { x: u(H.x + 3), y: u(H.y - 1) }));
