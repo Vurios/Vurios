@@ -1,5 +1,5 @@
 // The sign-off: Kuro asleep on a crescent moon (or a cloud, by day), and an
-// invitation to send an idea down the line. The README links it to email.
+// invitation to drop an idea in the mailbox. The README links it to email.
 import { Pixels, art } from "../lib/pixels.mjs";
 import { svgDoc, fontCSS, esc, rng, measure } from "../lib/svg.mjs";
 import { anim, reducedMotion } from "../lib/anim.mjs";
@@ -56,7 +56,7 @@ export function footer(mode) {
     `@keyframes s0{0%{opacity:1}50%{opacity:0}}@keyframes s1{0%{opacity:0}50%{opacity:1}}` +
     `@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`;
   const lines = [
-    "GOT AN IDEA? SEND IT DOWN THE LINE.",
+    "GOT AN IDEA? DROP IT IN THE MAILBOX.",
     night ? "Kuro is on night watch. Write me a few lines and let's build it." : "Kuro is napping in the sun. Write me a few lines and let's build it.",
   ];
   if (measure(lines[1], 16, "sans") > W - 330) throw new Error("footer line too long");

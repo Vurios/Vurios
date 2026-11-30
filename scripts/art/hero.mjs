@@ -1,66 +1,48 @@
-// The hero: a little launch site where ideas become products. A paper plane
-// (your idea) lands on a conveyor, goes through DESIGN and BUILD, gets
-// checked at TEST (where Kuro, head of QA, swats the bug that crawls out),
-// and rides a rocket off the top of the picture. The rocket lands again to
-// wait for the next idea. Night for the dark theme, day for the light one.
+// The hero: Kim's workshop, open late. A brick workshop on a quiet street,
+// with a neon sign on the roof, a lit garage with the workbench, an OPEN sign
+// in the window and a mailbox at the kerb with Kim's address beside it. A
+// paper plane (your idea) glides into the mailbox and the flag goes up; the
+// monitor upstairs starts typing and sparks fly at the bench; a bug gets out
+// of the jar, circles the street lamp with the moths and dives at Kuro, who
+// swats it (head of QA). Night for the dark theme, a sunny afternoon for the
+// light one.
 import { Pixels, art } from "../lib/pixels.mjs";
 import { svgDoc, fontCSS, esc, rng, n2 } from "../lib/svg.mjs";
 import { anim, timedKeyframes, stepKeyframes, reducedMotion, smilBegin } from "../lib/anim.mjs";
 import { kuroSymbols, kuroActor } from "../lib/kuro.mjs";
-import { person } from "../lib/content.mjs";
+import { person, contact } from "../lib/content.mjs";
 
 const W = 250; // canvas pixels across
 const H = 110; // and down
 const P = 4; // SVG units per pixel: the picture is 1000 x 440
-const LOOP = 28; // one idea, start to finish, in seconds
+const LOOP = 24; // one evening at the workshop, in seconds
 
 // ------------------------------------------------------------- the plan
 // Where everything stands, in canvas pixels.
-const BELT = { x1: 172, top: 90 }; // the conveyor runs from x 0 to x1
-const DESIGN = { x: 22, y: 66, w: 25, h: 24 };
-const BUILD = { x: 64, y: 62, w: 29, h: 28 };
-const GATE = { x: 96, y: 58, w: 35, posts: [98, 126], top: 64 };
-const KURO = { x: 131, y: 70 }; // his sprite cell (32 x 32)
-const ROCKET = { x: 176, y: 44 };
-const PAD = { x: 167, y: 95, w: 37 };
-const TOWER = { x0: 205, x1: 214, top: 38 };
-const FLOOR = 98;
-const ITEM_Y = 80; // items ride the belt with their top on this row
+const FLOOR = 96; // the pavement
+const SHOP = { x0: 146, x1: 234, top: 38, mid: 61 };
+const SIGN = { x0: 150, x1: 224, y0: 21, y1: 31 };
+const UPSTAIRS = [154, 180, 206]; // three windows, 18 wide, rows 44 to 57
+const GARAGE = { x0: 154, x1: 204, y0: 62, open: 67 };
+const OPEN = { x0: 210, x1: 228, y0: 70, y1: 86 };
+const LAMP = { x: 86, head: 91, bulb: 95, y: 49 };
+const BOX = { x0: 131, x1: 142, y0: 81, y1: 88, post: 136 };
+const KURO = { x: 96, y: 67 }; // his sprite cell (32 x 32)
+const JAR = { x: 186, y: 77 };
 
 // When everything happens, in seconds into the loop.
 const AT = {
-  plane: [0.2, 1.5],
-  bulb: [1.5, 2.8],
-  design: [2.8, 4.8],
-  blueprint: [4.8, 7.6],
-  build: [7.6, 10.0],
-  app: [10.0, 17.3],
-  scan1: [12.2, 12.8],
-  bug: [12.6, 13.9],
-  swat: [13.5, 14.5],
-  squash: 13.9,
-  scan2: [14.5, 15.1],
-  pass: [15.1, 16.4],
-  load: 17.0,
-  count: [17.3, 17.7, 18.1, 18.5], // T-3, T-2, T-1, liftoff
-  ascent: [18.7, 20.9],
-  shipped: 21.0,
-  descent: [22.6, 25.8],
-  ready: 26.4,
+  plane: [2.4, 4.8],
+  flag: [4.9, 21.5],
+  typing: [5.2, 20.0],
+  sparks: [6.0, 9.6],
+  bugOut: 10.0,
+  dive: 14.1,
+  squash: 14.9,
+  swat: [14.5, 15.7],
+  fixed: [15.0, 16.8],
+  back: 16.8, // a new bug waits in the jar for next time
 };
-const LIFT = 600; // how far the rocket climbs, in SVG units
-
-// What ships: one real project a loop. The app's screen (6 x 5, from column 1
-// of row 2) shows which one, and each launch lights that project's star in a
-// constellation of shipped work. The five loops make one super cycle.
-const PROJECTS = [
-  { name: "PIECES OF HOME", star: [150, 20], label: [5.5, 1, "start"], screen: ["KKKKWK", "KyyKKK", "KyyKKK", "ggKKgg", "gggggg"] },
-  { name: "DEVTAYO", star: [161, 8], label: [5.5, 1, "start"], screen: ["WWWWWW", "WAWyWg", "WWWWWW", "WAAAAW", "WAAWWW"] },
-  { name: "SARO", star: [174, 16], label: [5.5, 1, "start"], screen: ["gggAgg", "ggrgAg", "grrrgA", "ggrggA", "gggggA"] },
-  { name: "ARGUSPH", star: [188, 4], label: [-5, 1, "end"], screen: ["WWWWWW", "WAAAWr", "WAyAWW", "WAAAWr", "WWWWWW"] },
-  { name: "BOOK COLLECTION", star: [202, 12], label: [0.5, 7.5, "middle"], screen: ["WWWWWW", "WrWWWW", "WryWgW", "WryAgW", "WWWWWW"] },
-];
-const SUPER = LOOP * PROJECTS.length;
 
 // ------------------------------------------------------------- palettes
 const THEMES = {
@@ -75,27 +57,32 @@ const THEMES = {
     ink: "#f6eedb", shadow: "#232a63", accent: "#ffc861", role: "#c9cff7", mute: "#9aa2cf", live: "#5ef2a6",
     pill: "#0b1029", line: "#2f3870", status: "#ffc861",
     rim: "#3e4a96",
-    steel: { o: "#070a20", b: "#222b60", h: "#3a4791", l: "#161d4a", d: "#10163d" },
-    curtain: ["#04061a", "#111739"],
-    screen: "#061427", line: "#5ef2a6", dim: "#1d4f58", glass: "#0b1736", hot: "#ffb35c",
-    lampOff: "#2d3363", amber: "#ffc861", red: "#ff5d6c", green: "#5ef2a6", scan: "#7fd1ff",
-    belt: { top: "#2b3570", tread: "#5865b0", side: "#141a44", bolt: "#3a4791", leg: "#0e1336" },
-    floor: { top: "#2a336e", base: "#0c1131", seam: "#080b24", stripe: "#ffc861", dark: "#121842", glow: "#1b2356" },
-    tower: "#3f4c98", towerDim: "#283170", display: "#05091c", displayInk: "#ffc861",
-    rocket: {
-      N: "#ff6a4d", n: "#c4432d", B: "#3a4791", W: "#eef0fb", w: "#aeb5d8", H: "#ffffff", R: "#5c6699",
-      G: "#7fd1ff", g: "#e2f6ff", S: "#ff6a4d", s: "#c4432d", F: "#ff6a4d", f: "#a8392a", E: "#6b74a8",
-      e: "#383f72", P: "#ffc861", L: "#5ef2a6",
-    },
-    smoke: ["#9aa3d8", "#d4d9f5"],
-    flame: { W: "#fff6c8", Y: "#ffc861", O: "#ff7a3d", R: "#ff4d3d" },
-    bulb: { Y: "#ffd76a", H: "#fff6cf", y: "#d99a2e", M: "#a3abd6", m: "#5c6699" },
-    blueprint: { b: "#1d3f99", B: "#2f6fe0", W: "#cfe3ff" },
-    app: { K: "#101640", W: "#eef2ff", A: "#7fb2ff", r: "#ff5d6c", y: "#ffc861", g: "#5ef2a6", P: "#4a58a8", S: "#5ef2a6" },
+    brick: { b: "#232a5e", m: "#171d48", h: "#2d3672" },
+    trim: { b: "#3a4791", h: "#5865b0", d: "#151b47" },
+    frame: "#070a20",
+    room: "#33295a", lit: "#6a4a6e", warm: "#ffc861", warm2: "#ffb35c",
+    screen: "#061427", code: ["#5ef2a6", "#7fd1ff", "#ffc861"],
+    glass: "#9fd8ff", glare: null,
+    door: { a: "#2c3470", b: "#1b2252" },
+    shop: { wall: "#5b3f56", peg: "#6e4c62", hole: "#46304a", floor: "#2a2140" },
+    wood: { top: "#d69a64", side: "#8a5a3c", leg: "#5a3a28" },
+    tool: "#c9cff7", toolDim: "#7a83bd", board: "#1f7a52",
+    laptop: { b: "#2f3870", s: "#5ef2a6" },
+    sign: { b: "#10163d", f: "#3a4791", t: "#ffd98a", glow: "#ffb35c" },
+    open: { b: "#0b1029", t: "#5ef2a6", glow: "#5ef2a6" },
+    walk: { top: "#2a336e", b: "#1b2356", seam: "#141a44", spill: "#8a6a4a" },
+    curb: "#3a4791", road: "#0c1131", lane: "#5a4c2c",
+    post: "#3a4791", postD: "#232a5e",
+    bulb: "#fff1b8", cone: "#ffc861",
+    mail: { b: "#ff5d6c", s: "#c43a4f", d: "#7a1f33", slot: "#2a0f1a", flag: "#ffc861" },
+    email: "#aab3e0",
+    moth: "#e6e9ff",
     plane: { W: "#ffffff", S: "#aeb5d8" },
     bug: { R: "#ff5d6c", D: "#9e2340", w: "#e8f0ff" },
-    hut: { O: "#070a20", B: "#1c2456", h: "#33408a", L: "#ffc861", D: "#0c1131", d: "#6b74a8", s: "#3a4791" },
-    label: "#7a83bd", labelOn: "#ffc861",
+    spark: "#fff6c8",
+    trophy: { Y: "#ffc861", y: "#c98a12" },
+    books: ["#ff5d6c", "#5ef2a6", "#7fb2ff", "#ffc861", "#c9cff7"],
+    plant: { g: "#3fbf7f", d: "#2a8a5a", pot: "#c4432d" },
   },
   day: {
     sky: [
@@ -108,27 +95,32 @@ const THEMES = {
     ink: "#141a3a", shadow: "#a8d2f2", accent: "#b8460f", role: "#26305e", mute: "#3f4a78", live: "#1f9d5c",
     pill: "#f4f8fd", line: "#b9d3ea", status: "#26305e",
     rim: null,
-    steel: { o: "#3f4b73", b: "#c3cde4", h: "#e9eef8", l: "#9eabcb", d: "#8a97ba" },
-    curtain: ["#27315a", "#3f4b7a"],
-    screen: "#122046", line: "#45e3a0", dim: "#2b5a72", glass: "#1b2a55", hot: "#ffb35c",
-    lampOff: "#7b86a8", amber: "#ffb52e", red: "#f0465a", green: "#22c37a", scan: "#2f8fe0",
-    belt: { top: "#5d6a94", tread: "#97a3c6", side: "#3a4570", bolt: "#7c88ae", leg: "#4a5680" },
-    floor: { top: "#f2eee3", base: "#ddd6c4", seam: "#c9c1ab", stripe: "#e0a526", dark: "#3a4570", glow: "#e8e2d2" },
-    tower: "#c8452f", towerDim: "#e48b70", display: "#141a3a", displayInk: "#ffc861",
-    rocket: {
-      N: "#e8553a", n: "#b63d27", B: "#3a4570", W: "#ffffff", w: "#c6cce3", H: "#ffffff", R: "#5c6699",
-      G: "#5fc0f5", g: "#e2f6ff", S: "#e8553a", s: "#b63d27", F: "#e8553a", f: "#a3341f", E: "#6b74a8",
-      e: "#3f4672", P: "#e0a526", L: "#22c37a",
-    },
-    smoke: ["#c9d2e4", "#f1f4fa"],
-    flame: { W: "#fffbe0", Y: "#ffc43a", O: "#ff7a2d", R: "#f0465a" },
-    bulb: { Y: "#ffd23a", H: "#fff6cf", y: "#d18f12", M: "#8a97ba", m: "#4a5680" },
-    blueprint: { b: "#1b4fb8", B: "#2f7fe8", W: "#dcebff" },
-    app: { K: "#1f2a55", W: "#ffffff", A: "#6fa8ff", r: "#f0465a", y: "#ffb52e", g: "#22c37a", P: "#3a4570", S: "#45e3a0" },
+    brick: { b: "#c45f45", m: "#a14a34", h: "#d8765a" },
+    trim: { b: "#efe3cc", h: "#fffaf0", d: "#cdb994" },
+    frame: "#3a4570",
+    room: "#8fc3e6", lit: "#c8e6fa", warm: "#ffd23a", warm2: "#ffb52e",
+    screen: "#122046", code: ["#45e3a0", "#5fc0f5", "#ffb52e"],
+    glass: "#cfeaff", glare: "#e6f5ff",
+    door: { a: "#8a95b8", b: "#6c789e" },
+    shop: { wall: "#ead9bb", peg: "#dcc59e", hole: "#b99f78", floor: "#c4b190" },
+    wood: { top: "#d69a64", side: "#9c6a46", leg: "#6e4a32" },
+    tool: "#3a4570", toolDim: "#7c88ae", board: "#22a06b",
+    laptop: { b: "#3a4570", s: "#45e3a0" },
+    sign: { b: "#f6efdc", f: "#3a4570", t: "#b8460f", glow: null },
+    open: { b: "#f6efdc", t: "#1f9d5c", glow: null },
+    walk: { top: "#ece6d6", b: "#ddd5c1", seam: "#c9c1ab", spill: null },
+    curb: "#bfb6a0", road: "#59668f", lane: "#f6efdc",
+    post: "#3a4570", postD: "#27315a",
+    bulb: "#d9dde8", cone: null,
+    mail: { b: "#e8364e", s: "#b8293d", d: "#7a1f33", slot: "#3a0f1a", flag: "#ffb52e" },
+    email: "#f6efdc",
+    moth: null,
     plane: { W: "#ffffff", S: "#b9c6dc" },
     bug: { R: "#e8364e", D: "#8c1b33", w: "#ffffff" },
-    hut: { O: "#3f4b73", B: "#c3cde4", h: "#e9eef8", L: "#ffb52e", D: "#3a4570", d: "#6b74a8", s: "#8a97ba" },
-    label: "#6b6656", labelOn: "#b8460f",
+    spark: "#ffb52e",
+    trophy: { Y: "#ffc43a", y: "#c98a12" },
+    books: ["#e8364e", "#22a06b", "#2f7fe8", "#e0a526", "#3a4570"],
+    plant: { g: "#22a06b", d: "#177a50", pot: "#c4432d" },
   },
 };
 
@@ -157,120 +149,7 @@ const MOON = art(`
   ........DMMMM........
 `);
 
-const ROCKET_ART = art(`
-  ........NN........
-  .......nNNN.......
-  .......nNNN.......
-  ......nnNNHN......
-  ......nnNNHN......
-  .....nnNNNNHN.....
-  .....nnNNNNHN.....
-  ....nnnNNNNNHN....
-  ....nnnNNNNNHN....
-  ....BBBBBBBBBB....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWWRRRWHW....
-  ....wwWRGGgRHW....
-  ....wwWRGGGRHW....
-  ....wwWRGGGRHW....
-  ....wwWWRRRWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....ssSSSSSSSS....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWPWWPWHW....
-  ....wwWWWWWWHW....
-  ....wwPWWWWPHW....
-  ....wwWWPPWWHW....
-  ....wwWPPPPWHW....
-  ....wwWPPPPWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ....wwWWWWWWHW....
-  ...fwwWWWWWWHWF...
-  ...fwwWWWWWWHWF...
-  ..ffwwWWWWWWHWFF..
-  ..ffwwWWWWWWHWFF..
-  .fffssSSSSSSSSFFF.
-  .fffwwWWWWWWHWFFF.
-  ffffwwWWWWWWHWFFFF
-  ffffwwWWWWWWHWFFFF
-  fff.wwWWWWWWHW.FFF
-  ff..eeeEEEEEee..FF
-  f...eeEEEEEEEe...F
-  ....eeEEEEEEEe....
-  ...eeeEEEEEEEee...
-  ...eeEEEEEEEEEe...
-  ...eeEEEEEEEEEe...
-  ..eeeEEEEEEEEEee..
-`);
-
-const FLAME = [
-  art(`
-    OYWWWWYO
-    .OYWWYO.
-    .OYWWYO.
-    ..OYYO..
-    ..OYYO..
-    ...OO...
-    ...RR...
-    ....R...
-  `),
-  art(`
-    OYWWWWYO
-    .OYWWYO.
-    ..YWWY..
-    ..OYYO..
-    ...YO...
-    ...OO...
-    ...R....
-  `),
-];
-
-const BULB = art(`
-  ..YYYY..
-  .YHHYYY.
-  YYHYYYYy
-  YYYYYYYy
-  YYYYYYYy
-  .YYYYYy.
-  ..yYYy..
-  ..MMMM..
-  ..mmmm..
-  ...mm...
-`);
-
-const BLUEPRINT = art(`
-  bbbbbbbbbbbb
-  bBBBBBBBBBBb
-  bBWWWWBWWWBb
-  bBWBBWBBBBBb
-  bBWWWWBWWBBb
-  bBBBBBBBBBBb
-  bBWWWWWWWWBb
-  bBBBBBBBBBBb
-  bbbbbbbbbbbb
-`);
-
-const APP = art(`
-  KKKKKKKKKK..
-  KrygKKKKKK..
-  KWWWWWWWWK..
-  KWAAAWWPPPP.
-  KWAAAWWPSSP.
-  KWWWWWWPSSP.
-  KWAAAAWPSSP.
-  KKKKKKKPSSP.
-  .......PSSP.
-  .......PPPP.
-`);
-
+// your idea, nose to the right
 const PLANE = art(`
   W..........
   WWW........
@@ -305,22 +184,23 @@ const SPARK = art(`
   ..W..
 `);
 
-const PUFF = art(`
-  ..XXX...
-  .XXXXXX.
-  XXYYXXXX
-  .XXXXXX.
-`);
+const MOTH = [
+  art(`
+    W.W
+    .W.
+  `),
+  art(`
+    ...
+    WWW
+  `),
+];
 
-const DISH = art(`
-  .......dd
-  .....ddd.
-  ...dddd..
-  .ddddd...
-  dddd.....
-  .dd.s....
-  ...s.....
-  ..sss....
+const ENVELOPE = art(`
+  EEEEEEE
+  EE...EE
+  E.E.E.E
+  E..E..E
+  EEEEEEE
 `);
 
 const CLOUDS = [
@@ -354,20 +234,13 @@ const BIRD = [
 
 // ------------------------------------------------------------- helpers
 const u = (v) => v * P; // canvas pixels to SVG units
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16;
 const sprite = (rows, palette) => {
   const px = new Pixels(rows[0].length, rows.length);
   px.sprite(0, 0, rows, palette);
   return px;
 };
-/** A shaded box, lit from the upper right like everything else here. */
-function box(px, x, y, w, h, s) {
-  px.rect(x, y, w, h, s.o);
-  px.rect(x + 1, y + 1, w - 2, h - 2, s.b);
-  px.rect(x + 1, y + 1, w - 2, 1, s.h);
-  px.rect(x + w - 2, y + 1, 1, h - 2, s.h);
-  px.rect(x + 1, y + h - 2, w - 2, 1, s.l);
-  px.rect(x + 1, y + 2, 1, h - 4, s.l);
-}
 /** A group shown only inside the given [start, end) windows of the loop. */
 function during(css, name, windows, inner, { still = false } = {}) {
   css.push(stepKeyframes(name, LOOP, windows));
@@ -377,6 +250,12 @@ function during(css, name, windows, inner, { still = false } = {}) {
 function moving(css, name, points, inner, { still = [0, 0] } = {}) {
   css.push(timedKeyframes(name, LOOP, points.map(([t, x, y, e]) => [t, `translate(${n2(x)}px,${n2(y)}px)`, e])));
   return `<g style="transform:translate(${still[0]}px,${still[1]}px);${anim(name, LOOP)}">${inner}</g>`;
+}
+/** Windows of [a, b) every `step` seconds from t0 to t1, `on` seconds long. */
+function every(t0, t1, step, on, phase = 0) {
+  const out = [];
+  for (let t = t0 + phase; t + 0.01 < t1; t += step) out.push([n2(t), n2(Math.min(t + on, t1))]);
+  return out;
 }
 
 // ------------------------------------------------------------- the scene
@@ -393,454 +272,370 @@ function paintBack(T, night) {
     for (let x = y % 2; x < W; x += 2) px.set(x, y, above);
   }
 
-  // stars, sparse behind the name so the type stays clean
+  // stars, kept off the name, the shop and the lamp
   if (night) {
     const r = rng(7);
     for (let i = 0; i < 300; i++) {
       const x = Math.floor(r() * W);
       const y = Math.floor(r() * 84);
       const inText = x > 8 && x < 140 && y > 5 && y < 60;
-      const nearMoon = (x - 234) ** 2 + (y - 15) ** 2 < 15 ** 2;
-      if (nearMoon || (inText && r() < 0.85)) continue;
+      const onShop = x > SIGN.x0 - 3 && x < SHOP.x1 + 3 && y > SIGN.y0 - 3;
+      const nearMoon = (x - 236) ** 2 + (y - 13) ** 2 < 15 ** 2;
+      if (nearMoon || onShop || (x > 78 && x < 112 && y > 44) || (inText && r() < 0.85)) continue;
       const b = r();
       px.set(x, y, T.stars[inText ? 0 : b < 0.55 ? 0 : b < 0.85 ? 1 : 2]);
     }
-    px.sprite(224, 5, MOON, { M: T.orb.c, S: T.orb.shade, H: T.orb.hi, D: T.orb.limb });
+    px.sprite(226, 3, MOON, { M: T.orb.c, S: T.orb.shade, H: T.orb.hi, D: T.orb.limb });
   } else {
-    px.disc(234, 15, 9.6, T.orb.c);
-    px.disc(234, 15, 7.2, T.orb.hi);
+    px.disc(236, 12, 9.6, T.orb.c);
+    px.disc(236, 12, 7.2, T.orb.hi);
   }
 
-  // the launch tower: two rails, cross braces, a platform and a beacon mast
-  const { x0, x1, top } = TOWER;
-  px.rect(x0, top, 1, FLOOR - top, T.tower);
-  px.rect(x1, top, 1, FLOOR - top, T.tower);
-  for (let y = top; y < FLOOR - 1; y += 6) {
-    px.rect(x0, y, x1 - x0 + 1, 1, T.tower);
-    for (let i = 1; i < 6; i++) {
-      px.set(Math.round(x0 + (i / 6) * (x1 - x0)), y + i, T.towerDim);
-      px.set(Math.round(x1 - (i / 6) * (x1 - x0)), y + i, T.towerDim);
+  // ---- the shop: bricks between stone pilasters, a cornice, a sign on posts
+  const { x0, x1, top, mid } = SHOP;
+  px.rect(SIGN.x0 + 8, SIGN.y1, 1, top - SIGN.y1, T.postD);
+  px.rect(SIGN.x1 - 9, SIGN.y1, 1, top - SIGN.y1, T.postD);
+  px.rect(SIGN.x0, SIGN.y0, SIGN.x1 - SIGN.x0, SIGN.y1 - SIGN.y0, T.sign.f);
+  px.rect(SIGN.x0 + 1, SIGN.y0 + 1, SIGN.x1 - SIGN.x0 - 2, SIGN.y1 - SIGN.y0 - 2, T.sign.b);
+  px.rect(x0, top, x1 - x0, FLOOR - top, T.brick.b);
+  for (let y = top + 1; y < FLOOR; y += 3) {
+    px.rect(x0, y, x1 - x0, 1, T.brick.m);
+    const off = ((y - top - 1) / 3) % 2 ? 0 : 3;
+    for (let x = x0 + off; x < x1; x += 6) px.rect(x, y + 1, 1, 2, T.brick.m);
+  }
+  const rb = rng(11);
+  for (let i = 0; i < 40; i++) {
+    const bx = x0 + 1 + Math.floor(rb() * (x1 - x0 - 6));
+    const by = top + 2 + 3 * Math.floor(rb() * ((FLOOR - top - 3) / 3));
+    px.rect(bx, by, 4, 1, T.brick.h);
+  }
+  px.rect(x0 - 2, top - 3, x1 - x0 + 4, 3, T.trim.b);
+  px.rect(x0 - 2, top - 3, x1 - x0 + 4, 1, T.trim.h);
+  px.rect(x0, top, 3, FLOOR - top, T.trim.d);
+  px.rect(x1 - 3, top, 3, FLOOR - top, T.trim.d);
+  px.rect(x0, mid, x1 - x0, 2, T.trim.b);
+  px.rect(x0, mid, x1 - x0, 1, T.trim.h);
+
+  // ---- upstairs: Kim's desk, a shelf with the trophy, a wall of books
+  for (const wx of UPSTAIRS) {
+    px.rect(wx - 1, 43, 20, 16, T.frame);
+    px.rect(wx, 44, 18, 14, T.room);
+    px.rect(wx - 2, 58, 22, 1, T.trim.b);
+    if (night) {
+      // lamplight from the left, dithered
+      for (let y = 44; y < 58; y++)
+        for (let x = wx; x < wx + 18; x++) if (dith(x, y) < 0.55 - (x - wx) / 30 - (y - 44) / 40) px.set(x, y, T.lit);
     }
   }
-  px.rect(x0 - 2, top - 2, x1 - x0 + 5, 2, T.tower);
-  px.rect(x0 + 4, top - 8, 1, 6, T.tower);
-  // the countdown screen bolted to the tower
-  px.rect(201, 67, 18, 7, T.steel.o);
-  px.rect(202, 68, 16, 5, T.display);
+  {
+    const wx = UPSTAIRS[0];
+    px.rect(wx + 2, 54, 14, 1, T.wood.top);
+    px.rect(wx + 3, 55, 1, 3, T.wood.leg);
+    px.rect(wx + 14, 55, 1, 3, T.wood.leg);
+    px.rect(wx + 5, 47, 9, 6, T.laptop.b);
+    px.rect(wx + 6, 48, 7, 4, T.screen);
+    px.rect(wx + 9, 53, 1, 1, T.laptop.b);
+    px.rect(wx + 2, 50, 2, 1, T.warm);
+    px.rect(wx + 2, 51, 1, 3, T.toolDim);
+  }
+  {
+    const wx = UPSTAIRS[1];
+    px.rect(wx + 1, 52, 16, 1, T.wood.top);
+    px.rect(wx + 3, 46, 5, 3, T.trophy.Y);
+    px.rect(wx + 4, 49, 3, 1, T.trophy.y);
+    px.rect(wx + 5, 50, 1, 1, T.trophy.y);
+    px.rect(wx + 4, 51, 3, 1, T.trophy.Y);
+    px.set(wx + 2, 47, T.trophy.y);
+    px.set(wx + 8, 47, T.trophy.y);
+    px.rect(wx + 11, 49, 4, 3, T.plant.pot);
+    px.rect(wx + 11, 46, 1, 3, T.plant.g);
+    px.rect(wx + 13, 45, 1, 4, T.plant.d);
+    px.rect(wx + 14, 46, 2, 1, T.plant.g);
+    px.rect(wx + 10, 47, 2, 1, T.plant.g);
+    px.rect(wx + 9, 44, 1, 14, T.frame);
+  }
+  {
+    const wx = UPSTAIRS[2];
+    for (const row of [46, 52]) {
+      px.rect(wx + 1, row + 5, 16, 1, T.wood.top);
+      for (let i = 0; i < 13; i++) {
+        const c = T.books[(i * 3 + row) % T.books.length];
+        const tall = (i * 7 + row) % 3;
+        px.rect(wx + 2 + i, row + 1 + tall, 1, 4 - tall, c);
+      }
+    }
+  }
+  if (T.glare) {
+    // daylight on the glass
+    for (const wx of UPSTAIRS) for (let k = 0; k < 6; k++) px.set(wx + 11 + k, 44 + k, T.glare), px.set(wx + 12 + k, 44 + k, T.glare);
+  }
 
-  // mission control: a hut with a lit window and a dish on the roof
-  px.rect(234, 87, 14, 11, T.hut.O);
-  px.rect(235, 88, 12, 9, T.hut.B);
-  px.rect(235, 88, 12, 1, T.hut.h);
-  px.rect(237, 90, 4, 3, T.hut.L);
-  px.rect(243, 90, 2, 7, T.hut.D);
-  px.sprite(236, 79, DISH, { d: T.hut.d, s: T.hut.s });
+  // ---- the garage, door rolled up, the workbench inside
+  const g = GARAGE;
+  px.rect(g.x0, g.y0, g.x1 - g.x0, FLOOR - g.y0, T.frame);
+  for (let y = g.y0; y < g.open; y++) px.rect(g.x0 + 1, y, g.x1 - g.x0 - 2, 1, y % 2 ? T.door.a : T.door.b);
+  px.rect(g.x0 + 2, g.open, g.x1 - g.x0 - 4, FLOOR - g.open, T.shop.wall);
+  px.rect(g.x0 + 2, FLOOR - 4, g.x1 - g.x0 - 4, 4, T.shop.floor);
+  // the pegboard and the tools on it
+  px.rect(158, 69, 42, 9, T.shop.peg);
+  for (let y = 70; y < 78; y += 2) for (let x = 159; x < 200; x += 3) px.set(x, y, T.shop.hole);
+  for (let i = 0; i < 6; i++) px.set(162 + i, 70 + i, T.tool); // a wrench
+  px.rect(161, 70, 2, 2, T.tool);
+  px.rect(167, 75, 2, 2, T.tool);
+  px.rect(172, 70, 1, 4, T.mail.b); // a screwdriver
+  px.rect(172, 74, 1, 3, T.tool);
+  px.rect(177, 70, 6, 2, T.tool); // a hammer
+  px.rect(179, 72, 1, 5, T.wood.side);
+  px.disc(190, 72, 2.2, T.tool); // a magnifier
+  px.disc(190, 72, 1.1, T.shop.peg);
+  px.rect(192, 74, 1, 1, T.tool);
+  px.rect(193, 75, 1, 2, T.tool);
+  // the bench
+  px.rect(157, 84, 44, 1, T.wood.top);
+  px.rect(157, 85, 44, 3, T.wood.side);
+  px.rect(158, 88, 2, FLOOR - 88, T.wood.leg);
+  px.rect(198, 88, 2, FLOOR - 88, T.wood.leg);
+  // the laptop, the phone on its stand, a circuit board
+  px.rect(161, 77, 11, 7, T.laptop.b);
+  px.rect(162, 78, 9, 5, T.screen);
+  px.rect(160, 83, 13, 1, T.tool);
+  px.rect(176, 78, 3, 6, T.laptop.b);
+  px.rect(177, 79, 1, 3, T.laptop.s);
+  px.rect(180, 82, 4, 2, T.board);
+  px.set(181, 82, T.warm);
+  // the bug jar: glass sides and a lid
+  px.rect(JAR.x, JAR.y, 6, 1, T.toolDim);
+  px.rect(JAR.x, JAR.y + 1, 1, 6, T.glass);
+  px.rect(JAR.x + 5, JAR.y + 1, 1, 6, T.glass);
+  px.rect(JAR.x + 1, JAR.y + 6, 4, 1, T.glass);
+  // the hanging lamp
+  px.rect(179, g.open, 1, 2, T.frame);
+  px.rect(177, g.open + 2, 5, 1, T.mail.b);
+  px.rect(178, g.open + 3, 3, 1, T.bulb);
 
-  // the floor: a deck with seams, and the pad with hazard stripes
-  px.rect(0, FLOOR, W, H - FLOOR, T.floor.base);
-  px.rect(0, FLOOR, W, 1, T.floor.top);
-  for (let x = 12; x < W; x += 24) px.rect(x, FLOOR + 2, 1, H - FLOOR - 2, T.floor.seam);
-  px.rect(PAD.x, PAD.y, PAD.w, 1, T.steel.h);
-  for (let x = PAD.x; x < PAD.x + PAD.w; x++)
-    for (let y = PAD.y + 1; y < FLOOR; y++) px.set(x, y, (x + y) % 6 < 3 ? T.floor.stripe : T.floor.dark);
+  // the OPEN window
+  px.rect(OPEN.x0 - 1, OPEN.y0 - 1, OPEN.x1 - OPEN.x0 + 2, OPEN.y1 - OPEN.y0 + 2, T.frame);
+  px.rect(OPEN.x0, OPEN.y0, OPEN.x1 - OPEN.x0, OPEN.y1 - OPEN.y0, night ? T.open.b : T.room);
+  px.rect(OPEN.x0 - 2, OPEN.y1 + 1, OPEN.x1 - OPEN.x0 + 4, 1, T.trim.b);
+  if (!night) {
+    // a hanging board by day
+    px.rect(OPEN.x0 + 7, OPEN.y0, 1, 3, T.frame);
+    px.rect(OPEN.x0 + 10, OPEN.y0, 1, 3, T.frame);
+    px.rect(OPEN.x0 + 2, OPEN.y0 + 3, 14, 8, T.open.b);
+  }
 
-  // the conveyor: a moving top (drawn as treads later), a body with bolts, legs
-  px.rect(0, BELT.top, BELT.x1, 1, T.belt.top);
-  px.rect(0, BELT.top + 1, BELT.x1, 3, T.belt.side);
-  for (let x = 3; x < BELT.x1 - 2; x += 8) px.set(x, BELT.top + 2, T.belt.bolt);
-  px.rect(BELT.x1, BELT.top, 2, 4, T.steel.o);
-  for (let x = 6; x < BELT.x1; x += 24) px.rect(x, BELT.top + 4, 2, FLOOR - BELT.top - 4, T.belt.leg);
+  // ---- the street: pavement, kerb, road
+  px.rect(0, FLOOR, W, 5, T.walk.b);
+  px.rect(0, FLOOR, W, 1, T.walk.top);
+  for (let x = 10; x < W; x += 16) px.rect(x, FLOOR + 1, 1, 4, T.walk.seam);
+  px.rect(0, FLOOR + 5, W, 1, T.curb);
+  px.rect(0, FLOOR + 6, W, H - FLOOR - 6, T.road);
+  for (let x = 4; x < W; x += 18) px.rect(x, FLOOR + 10, 9, 1, T.lane);
+
+  // ---- the street lamp
+  const l = LAMP;
+  px.rect(l.x, l.y, 2, FLOOR - l.y, T.post);
+  px.rect(l.x + 1, l.y, 1, FLOOR - l.y, T.postD);
+  px.rect(l.x - 2, FLOOR - 3, 6, 3, T.post);
+  px.rect(l.x, l.y - 1, 10, 1, T.post);
+  px.rect(l.head, l.y, 8, 3, T.postD);
+  px.rect(l.head + 1, l.y + 3, 6, 1, T.bulb);
+
+  // ---- the mailbox (its flag moves, so it is drawn later)
+  const b = BOX;
+  px.rect(b.post, b.y1, 2, FLOOR - b.y1, T.post);
+  px.rect(b.x0 + 1, b.y0, b.x1 - b.x0 - 2, 1, T.mail.b);
+  px.rect(b.x0, b.y0 + 1, b.x1 - b.x0, b.y1 - b.y0 - 1, T.mail.b);
+  px.rect(b.x1 - 1, b.y0 + 1, 1, b.y1 - b.y0 - 1, T.mail.s);
+  px.rect(b.x0, b.y1 - 1, b.x1 - b.x0, 1, T.mail.d);
+  px.rect(b.x0 + 2, b.y0 + 2, b.x1 - b.x0 - 5, 1, T.mail.slot);
+  px.rect(b.x0 + 1, b.y0 + 1, 3, 1, T.mail.s);
   return px;
 }
 
-/** Everything that stands in front of the items on the belt. */
-function paintFront(T) {
-  const px = new Pixels(W, H);
-  const s = T.steel;
-
-  // DESIGN: a hood over the belt with a drawing screen and a lamp
-  {
-    const { x, y, w, h } = DESIGN;
-    box(px, x, y, w, h, s);
-    for (const cx of [x, x + w - 3]) {
-      px.rect(cx, y + 12, 3, h - 12, T.curtain[0]);
-      for (let yy = y + 13; yy < y + h; yy += 2) px.set(cx + 1, yy, T.curtain[1]);
-    }
-    px.rect(x + 4, y + 3, 17, 10, s.o);
-    px.rect(x + 5, y + 4, 15, 8, T.screen);
-    px.rect(x + 12, y - 3, 1, 3, s.o);
-    px.rect(x + 11, y - 4, 3, 1, T.lampOff);
-    px.rect(x + 7, y + 16, 11, 1, s.l);
-    px.rect(x + 7, y + 18, 11, 1, s.l);
+// ------------------------------------------------------------- the action
+/** Night light: the lamp's cone, the garage lamp on the bench, the spill on
+ * the pavement. Stepped shapes at low opacity, so they light without dots. */
+function lights(T, night) {
+  if (!night) return "";
+  const cone = new Pixels(W, H);
+  for (let y = LAMP.y + 4; y < FLOOR; y++) {
+    const hw = Math.round(3 + (y - LAMP.y - 4) * 0.4);
+    cone.rect(LAMP.bulb - hw, y, hw * 2 + 1, 1, T.cone);
   }
-
-  // BUILD: a bigger hood with a window, a progress bar, a gear and a chimney
-  {
-    const { x, y, w, h } = BUILD;
-    box(px, x, y, w, h, s);
-    for (const cx of [x, x + w - 3]) {
-      px.rect(cx, y + 14, 3, h - 14, T.curtain[0]);
-      for (let yy = y + 15; yy < y + h; yy += 2) px.set(cx + 1, yy, T.curtain[1]);
-    }
-    px.rect(x + 4, y + 3, 13, 10, s.o);
-    px.rect(x + 5, y + 4, 11, 8, T.glass);
-    px.rect(x + 4, y + 16, 21, 3, s.o);
-    px.rect(x + 5, y + 17, 19, 1, s.d);
-    // a little cog
-    const cog = art(`
-      ..g.g..
-      .ggggg.
-      gggoggg
-      .gg.gg.
-      gggoggg
-      .ggggg.
-      ..g.g..
-    `);
-    px.sprite(x + 19, y + 4, cog, { g: s.h, o: s.o });
-    px.rect(x + 20, y - 6, 5, 6, s.o);
-    px.rect(x + 21, y - 5, 3, 5, s.l);
-    px.rect(x + 19, y - 7, 7, 1, s.o);
-    px.rect(x + 8, y - 3, 1, 3, s.o);
-    px.rect(x + 7, y - 4, 3, 1, T.lampOff);
+  const shop = new Pixels(W, H);
+  for (let y = GARAGE.open + 4; y < 84; y++) {
+    const hw = Math.round(2 + (y - GARAGE.open - 4) * 0.9);
+    shop.rect(179 - hw, y, hw * 2 + 1, 1, T.warm2);
   }
-
-  // TEST: an open gate with a scanner beam, a status lamp and a display
-  {
-    const { x, y, w, posts, top } = GATE;
-    for (const pxx of posts) box(px, pxx, top, 3, BELT.top - top, s);
-    box(px, x, y, w, 6, s);
-    px.rect(x + 7, y + 1, 21, 4, s.o);
-    px.rect(x + 8, y + 2, 19, 2, T.display);
-    px.rect(posts[0] + 3, top, 2, 1, s.o);
-    px.rect(posts[1] - 2, top, 2, 1, s.o);
-    px.rect(x + 15, y - 1, 5, 1, s.o);
-    px.rect(x + 16, y - 3, 3, 2, T.lampOff);
-  }
-  return px;
-}
-
-// ------------------------------------------------------------- moving parts
-function treads(T, css) {
-  // the belt surface moves one tread every 4 pixels, a pixel at a time
-  css.push(`@keyframes belt{from{transform:translateX(0)}to{transform:translateX(${u(4)}px)}}`);
-  let dashes = "";
-  for (let x = -4; x < BELT.x1; x += 4) dashes += `<rect x="${u(x)}" y="${u(BELT.top)}" width="${u(2)}" height="${P}"/>`;
+  const spill = new Pixels(W, H);
+  for (let y = FLOOR; y < FLOOR + 5; y++) spill.rect(GARAGE.x0 - 2 - (y - FLOOR) * 2, y, GARAGE.x1 - GARAGE.x0 + 4 + (y - FLOOR) * 4, 1, T.warm2);
   return (
-    `<clipPath id="belt-clip"><rect x="0" y="${u(BELT.top)}" width="${u(BELT.x1)}" height="${P}"/></clipPath>` +
-    `<g clip-path="url(#belt-clip)"><g fill="${T.belt.tread}" style="${anim("belt", 0.267, { timing: "steps(4)" })}">${dashes}</g></g>`
+    `<g shape-rendering="crispEdges">` +
+    `<g opacity=".12">${cone.toSVG(P)}</g>` +
+    `<g opacity=".14">${shop.toSVG(P)}</g>` +
+    `<g opacity=".2">${spill.toSVG(P)}</g>` +
+    `</g>`
   );
 }
 
-/** The app with each project's screen, one per loop of the super cycle. */
-function appVariants(T, css, x, y) {
-  return PROJECTS.map((p, k) => {
-    const rows = APP.map((row, r) => (r >= 2 && r <= 6 ? row[0] + p.screen[r - 2] + row.slice(7) : row));
-    css.push(stepKeyframes(`appv${k}`, SUPER, [[k * LOOP, (k + 1) * LOOP]]));
-    return `<g style="opacity:${k ? 0 : 1};${anim(`appv${k}`, SUPER, { timing: "step-end" })}">${sprite(rows, T.app).toSVG(P, { x, y })}</g>`;
-  }).join("");
+function signText(T, css, night) {
+  const text = "KIM'S WORKSHOP";
+  const size = 28;
+  const cw = size * 0.6364;
+  const x0 = n2(u(SIGN.x0) + (u(SIGN.x1 - SIGN.x0) - cw * text.length) / 2);
+  const y = u(SIGN.y0) + 30;
+  const letters = (fill) =>
+    [...text]
+      .map((ch, i) => {
+        if (ch === " ") return "";
+        const x = n2(x0 + i * cw);
+        const t = `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}">${esc(ch)}</text>`;
+        // the second O misbehaves now and then
+        return night && i === 12 ? `<g class="flick">${t}</g>` : t;
+      })
+      .join("");
+  if (!night) return `<g class="m">${letters(T.sign.t)}</g>`;
+  css.push(stepKeyframes("flick", LOOP, [[8.0, 8.15], [8.3, 8.4], [19.2, 19.3]], "opacity", 0.15, 1));
+  css.push(`.flick{${anim("flick", LOOP, { timing: "step-end" })}}`);
+  return (
+    `<g class="m" filter="url(#neon)" opacity=".85">${letters(T.sign.glow)}</g>` +
+    `<g class="m">${letters(T.sign.t)}</g>`
+  );
 }
 
-function items(T, css, night) {
-  const at = (x, rows) => [u(x), u(ITEM_Y + 10 - rows.length)];
+function openSign(T, css, night) {
+  const size = 16;
+  const x = n2(u(OPEN.x0) + (u(OPEN.x1 - OPEN.x0) - 4 * size * 0.6364) / 2);
+  const y = u(OPEN.y0) + (night ? 38 : 34);
+  const t = (fill) => `<text class="m" x="${x}" y="${y}" font-size="${size}" fill="${fill}">OPEN</text>`;
+  if (!night) return t(T.open.t);
+  css.push(`@keyframes hum{0%,100%{opacity:1}50%{opacity:.82}}`);
+  return `<g style="${anim("hum", 3.2, { timing: "ease-in-out" })}"><g filter="url(#neon)" opacity=".9">${t(T.open.glow)}</g>${t(T.open.t)}</g>`;
+}
+
+function mailFlag(T, css) {
+  const up = new Pixels(6, 8);
+  up.rect(0, 0, 1, 8, T.post);
+  up.rect(1, 0, 3, 3, T.mail.flag);
+  const down = new Pixels(6, 8);
+  down.rect(0, 5, 5, 1, T.post);
+  down.rect(3, 6, 3, 2, T.mail.flag);
+  return (
+    during(css, "flag-up", [AT.flag], up.toSVG(P, { x: u(BOX.x1), y: u(BOX.y0 - 3) }), { still: true }) +
+    during(css, "flag-down", [[0, AT.flag[0]], [AT.flag[1], LOOP]], down.toSVG(P, { x: u(BOX.x1), y: u(BOX.y0 - 3) }))
+  );
+}
+
+function plane(T, css) {
+  const art = sprite(PLANE, T.plane).toSVG(P);
+  const path = [
+    [0, u(-16), u(60)],
+    [AT.plane[0], u(-16), u(60), "ease-in-out"],
+    [3.2, u(34), u(57), "ease-in-out"],
+    [4.0, u(86), u(66), "ease-in-out"],
+    [4.5, u(118), u(76), "ease-in"],
+    [AT.plane[1], u(BOX.x0 + 1), u(BOX.y0 + 1)],
+    [LOOP, u(BOX.x0 + 1), u(BOX.y0 + 1)],
+  ];
+  return during(css, "plane-on", [AT.plane], moving(css, "plane-go", path, art));
+}
+
+/** The monitor upstairs types while there is work on. */
+function typing(T, css) {
+  const wx = UPSTAIRS[0];
+  const rows = [
+    [wx + 6, 48, 4],
+    [wx + 7, 49, 5],
+    [wx + 7, 50, 3],
+    [wx + 6, 51, 6],
+  ];
   let out = "";
-
-  // the idea arrives as a paper plane
-  const plane = sprite(PLANE, T.plane).toSVG(P, { x: u(4), y: u(ITEM_Y + 2) });
-  out += during(
-    css,
-    "plane-on",
-    [AT.plane],
-    moving(css, "plane-go", [
-      [0, -96, -96], [AT.plane[0], -96, -96], [0.6, -66, -82], [1.0, -36, -56], [1.3, -12, -24], [AT.plane[1], 0, 0], [LOOP, 0, 0],
-    ], plane),
-  );
-  // ...and pops into a light bulb, which rides into DESIGN
-  const [bx, by] = at(4, BULB);
-  const glow = night ? `<circle cx="${bx + 16}" cy="${by + 12}" r="22" fill="url(#bulb-glow)"/>` : "";
-  out += during(
-    css,
-    "bulb-on",
-    [AT.bulb],
-    moving(css, "bulb-go", [[0, 0, 0], [1.8, 0, 0], [AT.bulb[1], u(22), 0], [LOOP, u(22), 0]],
-      glow + sprite(BULB, T.bulb).toSVG(P, { x: bx, y: by })),
-  );
-  // a blueprint comes out of DESIGN, waits in the open, and goes into BUILD
-  const [px0, py0] = at(34, BLUEPRINT);
-  out += during(
-    css,
-    "plan-on",
-    [AT.blueprint],
-    moving(css, "plan-go", [[0, 0, 0], [AT.blueprint[0], 0, 0], [5.8, u(15), 0], [6.4, u(15), 0], [AT.blueprint[1], u(32), 0], [LOOP, u(32), 0]],
-      sprite(BLUEPRINT, T.blueprint).toSVG(P, { x: px0, y: py0 })),
-  );
-  // the app comes out of BUILD, is tested, and is loaded into the rocket
-  const [ax, ay] = at(80, APP);
-  const appPath = [[0, 0, 0], [AT.app[0], 0, 0], [12.13, u(28), 0], [15.3, u(28), 0], [AT.load, u(80), 0], [LOOP, u(80), 0]];
-  css.push(timedKeyframes("app-fade", LOOP, [[0, 0], [AT.app[0], 1], [AT.load, 1], [AT.app[1], 0], [LOOP, 0]], "opacity"));
-  out +=
-    `<g style="opacity:1;${anim("app-fade", LOOP, { timing: "step-end" })}">` +
-    moving(css, "app-go", appPath, appVariants(T, css, ax, ay), { still: [u(28), 0] }) +
-    `</g>`;
+  rows.forEach(([x, y, w], i) => {
+    const on = every(AT.typing[0], AT.typing[1], 2.4, 2.4 - i * 0.45, i * 0.45);
+    out += during(css, `code${i}`, on, `<rect x="${u(x)}" y="${u(y)}" width="${u(w)}" height="${P}" fill="${T.code[i % 3]}"/>`, { still: true });
+  });
   return out;
 }
 
-/** A little burst of light where something appears or vanishes. */
-function pop(T, css, name, x, y, t, color) {
-  css.push(timedKeyframes(`${name}-s`, LOOP, [[0, "scale(.4)"], [t, "scale(.4)"], [t + 0.4, "scale(1.4)"], [LOOP, "scale(1.4)"]]));
-  return during(
-    css,
-    name,
-    [[t, t + 0.4]],
-    `<g transform="translate(${u(x) + 10} ${u(y) + 10})"><g style="${anim(`${name}-s`, LOOP)}">${sprite(SPARK, { W: color }).toSVG(P, { x: -10, y: -10 })}</g></g>`,
+function sparks(T, css) {
+  const s = sprite(SPARK, { W: T.spark });
+  return (
+    during(css, "spark-a", every(AT.sparks[0], AT.sparks[1], 0.6, 0.15), s.toSVG(P, { x: u(179), y: u(78) })) +
+    during(css, "spark-b", every(AT.sparks[0], AT.sparks[1], 0.6, 0.15, 0.3), s.toSVG(P / 2, { x: u(182), y: u(79) }))
   );
-}
-
-function machines(T, css) {
-  let out = "";
-  const lamp = (name, x, y, color, windows) =>
-    during(css, name, windows, `<rect x="${u(x)}" y="${u(y)}" width="${u(3)}" height="${u(1)}" fill="${color}"/><circle cx="${u(x) + 6}" cy="${u(y) + 2}" r="12" fill="url(#lamp-glow)"/>`);
-
-  // DESIGN draws a wireframe on its screen while the idea is inside
-  {
-    const { x, y } = DESIGN;
-    out += lamp("d-lamp", x + 11, y - 4, T.amber, [AT.design]);
-    const sx = x + 5;
-    const sy = y + 4;
-    const parts = [
-      [[sx, sy, 15, 1, T.dim], [sx + 1, sy, 2, 1, T.line]],
-      [[sx + 1, sy + 2, 6, 1, T.line], [sx + 1, sy + 6, 6, 1, T.line], [sx + 1, sy + 3, 1, 3, T.line], [sx + 6, sy + 3, 1, 3, T.line]],
-      [[sx + 9, sy + 2, 5, 1, T.line], [sx + 9, sy + 4, 4, 1, T.dim]],
-      [[sx + 9, sy + 6, 3, 1, T.amber]],
-    ];
-    parts.forEach((rects, i) => {
-      const t = AT.design[0] + 0.25 + i * 0.4;
-      const body = rects.map(([rx, ry, rw, rh, c]) => `<rect x="${u(rx)}" y="${u(ry)}" width="${u(rw)}" height="${u(rh)}" fill="${c}"/>`).join("");
-      out += during(css, `wf${i}`, [[t, LOOP - 0.3]], body, { still: true });
-    });
-  }
-
-  // BUILD fills its progress bar, throws sparks and puffs from the chimney
-  {
-    const { x, y } = BUILD;
-    out += lamp("b-lamp", x + 7, y - 4, T.amber, [AT.build]);
-    const [b0, b1] = AT.build;
-    for (let i = 0; i < 10; i++) {
-      const t = b0 + 0.2 + (i * (b1 - b0 - 0.4)) / 10;
-      out += during(css, `bar${i}`, [[t, 11]], `<rect x="${u(x + 5 + i * 2)}" y="${u(y + 17)}" width="${u(i === 9 ? 1 : 2)}" height="${P}" fill="${T.green}"/>`, { still: true });
-    }
-    css.push(`@keyframes spark{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),-22px);opacity:0}}`);
-    let sparks = `<rect x="${u(x + 5)}" y="${u(y + 4)}" width="${u(11)}" height="${u(8)}" fill="${T.hot}" opacity=".28"/>`;
-    const r = rng(17);
-    for (let i = 0; i < 7; i++) {
-      const sx = x + 6 + Math.floor(r() * 9);
-      sparks += `<rect x="${u(sx)}" y="${u(y + 10)}" width="${P}" height="${P}" fill="${i % 2 ? T.amber : "#fff6c8"}" style="--dx:${n2((r() - 0.5) * 16)}px;${anim("spark", n2(0.45 + r() * 0.3), { delay: -n2(r()), timing: "ease-out" })}"/>`;
-    }
-    out += during(css, "b-sparks", [AT.build], `<g clip-path="url(#window-clip)">${sparks}</g>`);
-    css.push(`@keyframes chimney{0%{transform:translate(0,0);opacity:0}15%{opacity:.85}100%{transform:translate(18px,-34px);opacity:0}}`);
-    let puffs = "";
-    for (let i = 0; i < 3; i++) {
-      puffs += `<g style="${anim("chimney", 1.5, { delay: -i * 0.5, timing: "ease-out" })}">${sprite(PUFF, { X: T.smoke[0], Y: T.smoke[1] }).toSVG(3, { x: u(x + 19), y: u(y - 10) })}</g>`;
-    }
-    out += during(css, "b-puffs", [[AT.build[0], AT.build[1] + 0.8]], puffs);
-  }
-
-  // TEST: a scan, a bug, a second scan, a pass
-  {
-    const { x, y, posts, top } = GATE;
-    const lx = x + 16;
-    out += `<rect x="${u(lx)}" y="${u(y - 3)}" width="${u(3)}" height="${u(2)}" fill="${T.green}"/>`;
-    out += during(css, "t-red", [[AT.bug[0], AT.swat[1]]], `<rect x="${u(lx)}" y="${u(y - 3)}" width="${u(3)}" height="${u(2)}" fill="${T.red}"/><circle cx="${u(lx) + 6}" cy="${u(y - 2)}" r="14" fill="url(#red-glow)"/>`);
-    const beam = `<rect x="${u(posts[0] + 3)}" y="${u(top + 1)}" width="${u(posts[1] - posts[0] - 3)}" height="${P}" fill="${T.scan}" opacity=".9"/><rect x="${u(posts[0] + 3)}" y="${u(top + 1) - 6}" width="${u(posts[1] - posts[0] - 3)}" height="6" fill="${T.scan}" opacity=".25"/>`;
-    const sweep = (name, [a, b]) =>
-      during(css, name, [[a, b]], moving(css, `${name}-y`, [[0, 0, 0], [a, 0, 0], [b, 0, u(BELT.top - top - 3)], [LOOP, 0, u(BELT.top - top - 3)]], beam));
-    out += sweep("scan1", AT.scan1) + sweep("scan2", AT.scan2);
-    const word = (name, text, color, windows, still = false) =>
-      during(css, name, windows, `<text class="m" x="${u(x + 17) + 2}" y="${u(y + 4) - 1}" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="${color}">${text}</text>`, { still });
-    out += word("t-ready", "READY", T.displayInk, [[0, AT.scan1[0]], [AT.pass[1], LOOP]]);
-    out += word("t-scan", "SCAN", T.scan, [AT.scan1, AT.scan2].map(([a]) => [a, a + 0.4]));
-    out += word("t-bug", "BUG!", T.red, [[AT.bug[0], AT.scan2[0]]]);
-    out += word("t-pass", "PASS", T.green, [[AT.scan2[1], AT.pass[1]]], true);
-  }
-  return out;
 }
 
 function bug(T, css) {
-  // it crawls out of the app, buzzes toward Kuro and meets his paw
-  const frames = BUG.map((b, i) => `<g class="bug${i}">${sprite(b, T.bug).toSVG(P)}</g>`).join("");
-  css.push(stepKeyframes("bug0", 0.16, [[0, 0.08]]), stepKeyframes("bug1", 0.16, [[0.08, 0.16]]));
-  css.push(`.bug0{${anim("bug0", 0.16, { timing: "step-end" })}}.bug1{opacity:0;${anim("bug1", 0.16, { timing: "step-end" })}}`);
-  const [a] = AT.bug;
-  const sx = u(110);
-  const sy = u(ITEM_Y - 1);
+  const frames = BUG.map((rows, i) => `<g class="bf${i}">${sprite(rows, T.bug).toSVG(P / 2)}</g>`).join("");
+  css.push(stepKeyframes("bf0", 0.3, [[0, 0.15]]), stepKeyframes("bf1", 0.3, [[0.15, 0.3]]));
+  css.push(`.bf0{${anim("bf0", 0.3, { timing: "step-end" })}}.bf1{opacity:0;${anim("bf1", 0.3, { timing: "step-end" })}}`);
+  // in the jar, waiting
+  const jarBug = sprite(BUG[0], T.bug).toSVG(P / 2, { x: u(JAR.x + 1) + 2, y: u(JAR.y + 3) });
+  const inJar = during(css, "bug-jar", [[0, AT.bugOut], [AT.back, LOOP]], jarBug, { still: true });
+  // out of the jar, out of the garage, round the lamp, down at Kuro
+  const c = [LAMP.bulb, LAMP.y + 6];
   const path = [
-    [0, 0, 0], [a, 0, 0], [a + 0.15, 4, -14], [a + 0.35, 20, -22], [a + 0.55, 36, -12], [a + 0.75, 52, -20],
-    [a + 0.95, 62, -8], [AT.swat[0], 70, -6], [AT.squash, 72, -4], [LOOP, 72, -4],
+    [0, u(JAR.x + 1), u(JAR.y + 2)],
+    [AT.bugOut, u(JAR.x + 1), u(JAR.y + 2), "ease-out"],
+    [10.8, u(170), u(71), "ease-in-out"],
+    [11.6, u(140), u(64), "ease-in-out"],
+    [12.2, u(c[0] + 6), u(c[1] - 2)],
+    [12.6, u(c[0]), u(c[1] - 6)],
+    [13.0, u(c[0] - 6), u(c[1] - 1)],
+    [13.4, u(c[0]), u(c[1] + 4)],
+    [13.8, u(c[0] + 5), u(c[1] - 2), "ease-in"],
+    [AT.squash, u(103), u(84)],
+    [LOOP, u(103), u(84)],
   ];
+  const flying = during(css, "bug-fly", [[AT.bugOut, AT.squash]], moving(css, "bug-go", path, frames));
+  // squashed: a spark, and the verdict
+  const puff = during(css, "squash", [[AT.squash, AT.squash + 0.5]], sprite(SPARK, { W: T.spark }).toSVG(P, { x: u(101), y: u(82) }));
+  const fixed = during(
+    css,
+    "fixed",
+    [AT.fixed],
+    `<text class="m" x="${u(99)}" y="${u(65)}" font-size="12" letter-spacing="1" fill="${T.accent}">BUG FIXED</text>`,
+  );
+  return inJar + flying + puff + fixed;
+}
+
+function moths(T, css) {
+  if (!T.moth) return "";
+  const frames = MOTH.map((rows, i) => `<g class="mf${i}">${sprite(rows, { W: T.moth }).toSVG(2)}</g>`).join("");
+  css.push(stepKeyframes("mf0", 0.24, [[0, 0.12]]), stepKeyframes("mf1", 0.24, [[0.12, 0.24]]));
+  css.push(`.mf0{${anim("mf0", 0.24, { timing: "step-end" })}}.mf1{opacity:0;${anim("mf1", 0.24, { timing: "step-end" })}}`);
+  css.push(`@keyframes orbit{to{transform:rotate(360deg)}}@keyframes orbit2{to{transform:rotate(-360deg)}}`);
+  const cx = u(LAMP.bulb) + 2;
+  const cy = u(LAMP.y + 5);
   return (
-    during(css, "bug-on", [[a, AT.squash]], `<g transform="translate(${sx} ${sy})">${moving(css, "bug-go", path, frames)}</g>`) +
-    pop(T, css, "squash", 127, ITEM_Y - 3, AT.squash, T.amber)
+    `<g transform="translate(${cx} ${cy})"><g style="${anim("orbit", 2.9)}"><g transform="translate(26 0)">${frames}</g></g></g>` +
+    `<g transform="translate(${cx} ${cy + 6})"><g style="${anim("orbit2", 4.1, { delay: -1.3 })}"><g transform="translate(0 38)">${frames}</g></g></g>`
   );
 }
 
-function rocket(T, css, night) {
-  const { x, y } = ROCKET;
-  const rows = ROCKET_ART.length;
-  const body = sprite(ROCKET_ART, T.rocket).toSVG(P, { x: u(x), y: u(y) });
-  const fx = u(x + 5);
-  const fy = u(y + rows);
-  // flame: two frames flickering under the engine bell
-  css.push(stepKeyframes("fl0", 0.14, [[0, 0.07]]), stepKeyframes("fl1", 0.14, [[0.07, 0.14]]));
-  css.push(`.fl0{${anim("fl0", 0.14, { timing: "step-end" })}}.fl1{opacity:0;${anim("fl1", 0.14, { timing: "step-end" })}}`);
-  const flame =
-    `<circle cx="${fx + 16}" cy="${fy + 10}" r="30" fill="url(#flame-glow)"/>` +
-    FLAME.map((f, i) => `<g class="fl${i}">${sprite(f, T.flame).toSVG(P, { x: fx, y: fy })}</g>`).join("");
-  const burning = during(css, "flame-on", [[AT.count[3], AT.ascent[1] + 0.3], [AT.descent[0], AT.descent[1] + 0.2]], flame);
-  // the hatch light blinks green once the app is aboard
-  const hatch = during(css, "hatch", [[AT.load, AT.count[3]]], `<rect x="${u(x + 6)}" y="${u(y + 30)}" width="${u(2)}" height="${u(2)}" fill="${T.rocket.L}"/>`);
-  // a shiver on the pad before it goes
-  const shake = [[0, 0, 0], [AT.count[0], 0, 0]];
-  for (let t = AT.count[0] + 0.08, k = 0; t < AT.ascent[0]; t += 0.08, k++) shake.push([n2(t), k % 2 ? -1.5 : 1.5, 0]);
-  shake.push([AT.ascent[0], 0, 0], [LOOP, 0, 0]);
-  // up with an ease-in, back down with an ease-out
-  const [a0, a1] = AT.ascent;
-  const [d0, d1] = AT.descent;
-  const climb = [[0, 0, 0], [a0, 0, 0]];
-  for (let i = 1; i <= 8; i++) climb.push([n2(a0 + ((a1 - a0) * i) / 8), 0, -LIFT * (i / 8) ** 2]);
-  climb.push([d0, 0, -LIFT]);
-  for (let i = 1; i <= 8; i++) climb.push([n2(d0 + ((d1 - d0) * i) / 8), 0, -LIFT * (1 - i / 8) ** 2]);
-  climb.push([LOOP, 0, 0]);
-  return moving(css, "rocket-y", climb, moving(css, "rocket-x", shake, body + hatch) + burning);
+function emailLine(T) {
+  const x = u(98);
+  const y = u(FLOOR + 11) + 2;
+  return (
+    sprite(ENVELOPE, { E: T.email }).toSVG(2, { x: x - 22, y: y - 10 }) +
+    `<text class="m" x="${x}" y="${y}" font-size="13" letter-spacing=".5" fill="${T.email}">${esc(contact.email)}</text>`
+  );
 }
 
-function launchSite(T, css) {
-  let out = "";
-  // the service arm: across to the rocket, folded away while it flies
-  const arm = new Pixels(W, H);
-  arm.rect(194, 61, 11, 1, T.tower);
-  arm.rect(194, 64, 11, 1, T.tower);
-  for (let x = 195; x < 205; x += 2) arm.set(x, 62, T.towerDim), arm.set(x + 1, 63, T.towerDim);
-  const folded = new Pixels(W, H);
-  folded.rect(203, 52, 1, 13, T.tower);
-  folded.rect(201, 52, 1, 13, T.tower);
-  for (let y = 53; y < 64; y += 2) folded.set(202, y, T.towerDim);
-  out += during(css, "arm-out", [[0, AT.count[1]], [AT.ready, LOOP]], arm.toSVG(P), { still: true });
-  out += during(css, "arm-in", [[AT.count[1], AT.ready]], folded.toSVG(P));
-
-  // the beacon on the mast
-  css.push(`@keyframes beacon{0%,60%{opacity:1}61%,100%{opacity:.15}}`);
-  out += `<g style="${anim("beacon", 1.6, { timing: "step-end" })}"><rect x="${u(TOWER.x0 + 3)}" y="${u(TOWER.top - 9)}" width="${u(3)}" height="${u(1)}" fill="${T.red}"/><circle cx="${u(TOWER.x0 + 4) + 2}" cy="${u(TOWER.top - 9) + 2}" r="12" fill="url(#red-glow)"/></g>`;
-
-  // the countdown screen
-  const [c3, c2, c1, go] = AT.count;
-  const words = [
-    ["READY", [[0, c3], [AT.ready, LOOP]], T.displayInk, true],
-    ["T-3", [[c3, c2]], T.displayInk],
-    ["T-2", [[c2, c1]], T.displayInk],
-    ["T-1", [[c1, go]], T.displayInk],
-    ["LIFT", [[go, AT.shipped]], T.green],
-    ["ORBIT", [[AT.shipped, AT.descent[0]]], T.scan],
-    ["LAND", [[AT.descent[0], AT.ready]], T.displayInk],
-  ];
-  words.forEach(([text, windows, color, still], i) => {
-    out += during(css, `cd${i}`, windows, `<text class="m" x="${u(210)}" y="${u(72) - 1}" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="${color}">${text}</text>`, { still });
-  });
-
-  // smoke rolling off the pad at liftoff, and again at touchdown
-  const puff = (i, t, dx, dy, s) => {
-    css.push(timedKeyframes(`sm${i}`, LOOP, [
-      [0, `translate(0,0) scale(.5)`], [t, `translate(0,0) scale(.5)`], [t + 2.4, `translate(${dx}px,${dy}px) scale(${s})`], [LOOP, `translate(${dx}px,${dy}px) scale(${s})`],
-    ]));
-    css.push(timedKeyframes(`smo${i}`, LOOP, [[0, 0], [t - 0.01, 0], [t, 0.95], [t + 2.4, 0], [LOOP, 0]], "opacity"));
-    return `<g style="opacity:0;${anim(`smo${i}`, LOOP)}"><g transform="translate(${u(185)} ${u(93)})"><g style="${anim(`sm${i}`, LOOP, { timing: "ease-out" })}">${sprite(PUFF, { X: T.smoke[0], Y: T.smoke[1] }).toSVG(P, { x: -16, y: -8 })}</g></g></g>`;
-  };
-  let k = 0;
-  for (let i = 0; i < 8; i++) out += puff(k++, AT.count[3] + i * 0.12, (i % 2 ? 1 : -1) * (40 + i * 13), -6 - (i % 3) * 8, 1.9 + (i % 3) * 0.35);
-  for (let i = 0; i < 4; i++) out += puff(k++, AT.descent[1] - 0.2 + i * 0.1, (i % 2 ? 1 : -1) * (30 + i * 14), -4 - i * 3, 1.3);
-
-  // a trail left in the sky as it climbs
-  const [a0, a1] = AT.ascent;
-  for (let i = 1; i <= 5; i++) {
-    const rise = i * 84;
-    const t = a0 + (a1 - a0) * Math.sqrt(rise / LIFT);
-    const name = `tr${i}`;
-    css.push(timedKeyframes(name, LOOP, [[0, "scale(.6)"], [t, "scale(.6)"], [t + 2.2, "scale(1.8)"], [LOOP, "scale(1.8)"]]));
-    css.push(timedKeyframes(`${name}o`, LOOP, [[0, 0], [t - 0.01, 0], [t, 0.8], [t + 2.2, 0], [LOOP, 0]], "opacity"));
-    out += `<g style="opacity:0;${anim(`${name}o`, LOOP)}"><g transform="translate(${u(185)} ${u(96) - rise})"><g style="${anim(name, LOOP, { timing: "ease-out" })}">${sprite(PUFF, { X: T.smoke[0], Y: T.smoke[1] }).toSVG(3, { x: -12, y: -6 })}</g></g></g>`;
-  }
-  return out;
-}
-
-/**
- * The constellation of shipped work. Every star waits dim; when its project
- * lifts off, a spark falls from where the rocket left, the star lights with a
- * ring, its name shows for a moment, and a dashed line joins it to the last.
- * After the fifth launch the sky resets for the next super cycle. At rest
- * (reduced motion), all five are lit and joined.
- */
-function shipped(T, css, night) {
-  const lit = night ? "#fff6c8" : T.accent;
-  const dim = night ? "#4a5390" : "#ffffff";
-  const line = night ? "#8f9cff" : "#ffffff";
-  const c = ([x, y]) => [u(x) + P / 2, u(y) + P / 2];
-  let out = "";
-  PROJECTS.forEach((p, k) => {
-    const [cx, cy] = c(p.star);
-    const t0 = n2(k * LOOP + AT.shipped);
-    if (k) {
-      const [px0, py0] = c(PROJECTS[k - 1].star);
-      css.push(stepKeyframes(`sl${k}`, SUPER, [[t0, SUPER - 0.3]], "opacity", 0.75, 0));
-      out += `<path d="M${px0} ${py0}L${cx} ${cy}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="4 6" style="opacity:.75;${anim(`sl${k}`, SUPER, { timing: "step-end" })}"/>`;
-    }
-    out += `<rect x="${cx - 2}" y="${cy - 2}" width="4" height="4" fill="${dim}" opacity="${night ? 1 : 0.55}"/>`;
-    const star =
-      `<g fill="${lit}"><rect x="${cx - 2}" y="${cy - 10}" width="4" height="20" opacity=".6"/>` +
-      `<rect x="${cx - 10}" y="${cy - 2}" width="20" height="4" opacity=".6"/><rect x="${cx - 4}" y="${cy - 4}" width="8" height="8"/></g>`;
-    css.push(stepKeyframes(`ss${k}`, SUPER, [[t0, SUPER - 0.3]]));
-    out += `<g style="opacity:1;${anim(`ss${k}`, SUPER, { timing: "step-end" })}">${star}</g>`;
-    // the ring
-    css.push(timedKeyframes(`sr${k}`, SUPER, [[0, "scale(.2)"], [t0, "scale(.2)", "ease-out"], [t0 + 0.7, "scale(2.4)"], [SUPER, "scale(2.4)"]]));
-    css.push(stepKeyframes(`so${k}`, SUPER, [[t0, t0 + 0.7]]));
-    out += `<g style="opacity:0;${anim(`so${k}`, SUPER, { timing: "step-end" })}"><g transform="translate(${cx} ${cy})"><g style="${anim(`sr${k}`, SUPER)}"><circle r="10" fill="none" stroke="${lit}" stroke-width="2"/></g></g></g>`;
-    // the spark that falls from where the rocket left
-    const from = `translate(${u(185) + 2}px,-24px)`;
-    const to = `translate(${cx}px,${cy}px)`;
-    css.push(timedKeyframes(`sc${k}`, SUPER, [[0, from], [n2(t0 - 0.6), from, "ease-in"], [t0, to], [SUPER, to]]));
-    css.push(stepKeyframes(`sco${k}`, SUPER, [[n2(t0 - 0.6), t0]]));
-    out += `<g style="opacity:0;${anim(`sco${k}`, SUPER, { timing: "step-end" })}"><g style="${anim(`sc${k}`, SUPER)}"><rect x="-3" y="-3" width="6" height="6" fill="${lit}"/><rect x="-2" y="-14" width="4" height="10" fill="${lit}" opacity=".45"/></g></g>`;
-    // its name, for a moment, where it crosses no line
-    const [lx, ly, anchor] = p.label;
-    css.push(stepKeyframes(`sw${k}`, SUPER, [[n2(t0 + 0.2), n2(k * LOOP + AT.descent[0] + 0.8)]]));
-    out += `<g style="opacity:0;${anim(`sw${k}`, SUPER, { timing: "step-end" })}"><text class="m" x="${n2(cx + u(lx))}" y="${n2(cy + u(ly))}" text-anchor="${anchor}" font-size="11" letter-spacing="1.6" fill="${lit}">${esc(p.name)}</text></g>`;
-  });
-  return out;
-}
-
-function stageLabels(T, css) {
-  const y = u(FLOOR) + 26;
-  const stages = [
-    ["YOUR IDEA", 3, "start", [[AT.plane[0], AT.bulb[1]]]],
-    ["DESIGN", DESIGN.x + DESIGN.w / 2, "middle", [AT.design]],
-    ["BUILD", BUILD.x + BUILD.w / 2, "middle", [AT.build]],
-    ["TEST", GATE.x + GATE.w / 2, "middle", [[AT.scan1[0], AT.scan2[1]]]],
-    ["LAUNCH", ROCKET.x + 9, "middle", [[AT.count[0], AT.shipped]]],
-  ];
-  return stages
-    .map(([text, cx, anchor, windows], i) => {
-      const t = `<text class="m" x="${n2(u(cx))}" y="${y}" text-anchor="${anchor}" font-size="11" letter-spacing="1.8" fill="FILL">${text}</text>`;
-      return t.replace("FILL", T.label) + during(css, `st${i}`, windows, t.replace("FILL", T.labelOn));
-    })
-    .join("");
-}
-
-// ------------------------------------------------------------- sky life
 function sparkle(T, css) {
   const r = rng(3);
   css.push(`@keyframes tw{0%,100%{opacity:1}50%{opacity:.15}}`);
   let out = "";
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 36; i++) {
     const x = Math.floor(r() * W);
     const y = 2 + Math.floor(r() * 56);
-    if ((x - 234) ** 2 + (y - 15) ** 2 < 17 ** 2 || (x < 142 && y > 4 && y < 60) || (x > 170 && x < 200) || (x > 142 && x < 212 && y < 26)) continue;
+    const skip =
+      (x - 236) ** 2 + (y - 13) ** 2 < 17 ** 2 ||
+      (x < 142 && y > 4 && y < 60) ||
+      (x > SIGN.x0 - 4 && x < SHOP.x1 + 4 && y > SIGN.y0 - 4) ||
+      (x > 76 && x < 114 && y > 40);
+    if (skip) continue;
     const big = r() < 0.35;
     const style = anim("tw", n2(2.2 + r() * 3.4), { delay: -n2(r() * 5), timing: "ease-in-out" });
     out += big
@@ -859,26 +654,26 @@ function skyLife(T, css, night) {
       `<g style="transform:translate(-20px,0);${anim("sat", 52)}"><rect x="0" y="16" width="3" height="3" fill="#dfe6ff" style="${anim("blink", 1.4)}"/></g>`
     );
   }
-  // daytime: clouds drift over the right half, birds pass
+  // daytime: clouds drift above the roof, birds pass
   let out = "";
   css.push(`@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(-46px)}}`);
-  const clouds = [[0, 150, 3, 24, 0], [1, 192, 22, 30, -9], [1, 158, 36, 26, -4]];
+  const clouds = [[0, 150, 2, 24, 0], [1, 198, 8, 30, -9]];
   for (const [k, x, y, dur, delay] of clouds) {
     out += `<g style="${anim("drift", dur, { delay, timing: "ease-in-out" })}">${sprite(CLOUDS[k], { W: "#ffffff", S: "#d7e8f7" }).toSVG(P, { x: u(x), y: u(y) })}</g>`;
   }
   const bird = BIRD.map((b, i) => `<g class="b${i}">${sprite(b, { B: "#2b2f45" }).toSVG(2)}</g>`).join("");
   css.push(stepKeyframes("flap0", 0.5, [[0, 0.25]]), stepKeyframes("flap1", 0.5, [[0.25, 0.5]]));
   css.push(`.b0{${anim("flap0", 0.5, { timing: "step-end" })}}.b1{opacity:0;${anim("flap1", 0.5, { timing: "step-end" })}}`);
-  css.push(`@keyframes fly{from{transform:translate(560px,0)}to{transform:translate(1040px,-40px)}}`);
+  css.push(`@keyframes fly{from{transform:translate(560px,0)}to{transform:translate(1040px,-30px)}}`);
   // (in the still picture they rest in the open sky right of the name)
-  for (const [y, dur, delay, still] of [[150, 19, 0, 640], [196, 23, -9, 708], [118, 29, -16, 600]]) {
+  for (const [y, dur, delay, still] of [[48, 19, 0, 600], [66, 23, -9, 660], [30, 29, -16, 560]]) {
     out += `<g style="transform:translate(${still}px,0);${anim("fly", dur, { delay })}"><g transform="translate(0 ${y})">${bird}</g></g>`;
   }
   return out;
 }
 
 // ------------------------------------------------------------- type
-function typing(T, x, y, size) {
+function typeRoles(T, x, y, size) {
   const cw = size * 0.6364;
   const TYPE = 0.075;
   const DEL = 0.035;
@@ -931,7 +726,7 @@ function textBlock(T, css) {
   css.push(`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}`);
   const name = (line, y) =>
     `<text x="${x + 4}" y="${y + 4}" fill="${T.shadow}">${esc(line)}</text><text x="${x}" y="${y}" fill="${T.ink}">${esc(line)}</text>`;
-  const roles = typing(T, x + 30, 212, 22);
+  const roles = typeRoles(T, x + 30, 212, 22);
   const pillW = 30 + [...person.status].length * (13 * 0.6364 + 1.8) + 12;
   const body =
     `<g class="m">` +
@@ -951,7 +746,6 @@ export function hero(mode) {
   const night = mode === "night";
   const css = [];
   const back = paintBack(T, night);
-  const front = paintFront(T);
   const kuro = kuroActor({
     prefix: "k",
     period: LOOP,
@@ -960,17 +754,18 @@ export function hero(mode) {
     size: 128,
     rest: { act: "idle", x: u(KURO.x) },
     script: [
-      { act: "sleep", until: 1.3 },
-      { act: "alert", until: 2.1 },
-      { act: "idle", until: 4.2 },
-      { act: "scratch", until: 5.4 },
-      { act: "idle", until: 12.7 },
-      { act: "alert", until: AT.swat[0] },
+      { act: "sleep", until: 2.0 },
+      { act: "alert", until: 3.0 },
+      { act: "idle", until: 5.8 },
+      { act: "scratch", until: 7.0 },
+      { act: "idle", until: 10.2 },
+      { act: "alert", until: 11.2 },
+      { act: "idle", until: AT.swat[0] },
       { act: "swatW", until: AT.swat[1] },
-      { act: "idle", until: AT.count[3] },
-      { act: "alert", until: 20.6 },
-      { act: "idle", until: 26.0 },
-      { act: "tired", until: 26.8 },
+      { act: "idle", until: 18.0 },
+      { act: "scratch", until: 19.2 },
+      { act: "idle", until: 21.0 },
+      { act: "tired", until: 21.8 },
       { act: "sleep", until: LOOP },
     ],
   });
@@ -980,44 +775,51 @@ export function hero(mode) {
 
   const defs =
     `<radialGradient id="orb-glow"><stop offset="0" stop-color="${T.orb.glow}"/><stop offset=".35" stop-color="${T.orb.glow}" stop-opacity=".35"/><stop offset="1" stop-color="${T.orb.glow}" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="lamp-glow"><stop offset="0" stop-color="${T.amber}" stop-opacity=".55"/><stop offset="1" stop-color="${T.amber}" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="red-glow"><stop offset="0" stop-color="${T.red}" stop-opacity=".55"/><stop offset="1" stop-color="${T.red}" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="bulb-glow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="flame-glow"><stop offset="0" stop-color="#ffb35c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>` +
-    `<clipPath id="window-clip"><rect x="${u(BUILD.x + 5)}" y="${u(BUILD.y + 4)}" width="${u(11)}" height="${u(8)}"/></clipPath>` +
+    `<radialGradient id="lamp-glow"><stop offset="0" stop-color="${T.warm}" stop-opacity=".5"/><stop offset="1" stop-color="${T.warm}" stop-opacity="0"/></radialGradient>` +
+    `<filter id="neon" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>` +
     kuroSymbols("k", { rim: T.rim, cells: ["3,3", "7,3", "3,2", "5,0", "6,0", "7,0", "2,0", "2,1", "4,0", "4,1"] }) +
     text.defs;
 
+  const lampGlow = night
+    ? `<circle cx="${u(LAMP.bulb) + 2}" cy="${u(LAMP.y + 4)}" r="70" fill="url(#lamp-glow)"/>` +
+      `<circle cx="${u(179) + 2}" cy="${u(GARAGE.open + 4)}" r="64" fill="url(#lamp-glow)" opacity=".6"/>`
+    : "";
+
   const body =
     `<g shape-rendering="crispEdges">${back.toSVG(P)}</g>` +
-    `<circle cx="${u(234) + 2}" cy="${u(15) + 2}" r="${night ? 92 : 120}" fill="url(#orb-glow)" style="${anim("glow", 7, { timing: "ease-in-out" })}"/>` +
+    `<circle cx="${u(236) + 2}" cy="${u(13) + 2}" r="${night ? 92 : 120}" fill="url(#orb-glow)" style="${anim("glow", 7, { timing: "ease-in-out" })}"/>` +
+    lampGlow +
+    lights(T, night) +
     skyLife(T, css, night) +
-    shipped(T, css, night) +
-    treads(T, css) +
-    items(T, css, night) +
-    pop(T, css, "pop-idea", 6, ITEM_Y + 2, AT.plane[1], T.amber) +
-    `<g shape-rendering="crispEdges">${front.toSVG(P)}</g>` +
-    machines(T, css) +
-    bug(T, css) +
-    rocket(T, css, night) +
-    launchSite(T, css) +
-    stageLabels(T, css) +
+    signText(T, css, night) +
+    openSign(T, css, night) +
+    `<g shape-rendering="crispEdges">` +
+    typing(T, css) +
+    sparks(T, css) +
+    mailFlag(T, css) +
+    emailLine(T) +
+    `</g>` +
     text.body +
-    kuro.body;
+    kuro.body +
+    `<g shape-rendering="crispEdges">` +
+    plane(T, css) +
+    bug(T, css) +
+    moths(T, css) +
+    `</g>`;
 
   const scene = night
     ? "Pixel art at night under the moon and stars"
-    : "Pixel art on a clear day with drifting clouds";
+    : "Pixel art on a sunny afternoon";
   return svgDoc({
     width: W * P,
     height: H * P,
     title: "Adrian Kim P. De Guzman",
     desc:
-      `${scene}: a little launch site where ideas become products. A paper plane labelled "your idea" lands on a conveyor, ` +
-      `passes through DESIGN and BUILD, and is checked at TEST, where Kuro the black cat swats the bug that crawls out. ` +
-      `Then it is loaded into a rocket that launches off the top of the picture and lands again. Each loop ships one of Kim's ` +
-      `projects (Pieces of Home, DevTayo, SARO, ARGUSPH, Book Collection): the app's screen changes, and every launch lights ` +
-      `that project's star in a constellation of shipped work. ` +
+      `${scene}: Kim's workshop, a brick building on a quiet street with a sign on the roof that reads KIM'S WORKSHOP, ` +
+      `a garage with a workbench, tools and a laptop, an OPEN sign in the window, and a mailbox at the kerb beside the address ` +
+      `${contact.email}. A paper plane, your idea, glides into the mailbox and the flag goes up. The monitor upstairs starts ` +
+      `typing and sparks fly at the bench. A bug escapes from a jar, circles the street lamp and dives at Kuro the black cat, ` +
+      `who swats it: bug fixed. ` +
       `Text: Adrian Kim P. De Guzman, full-stack developer, mobile developer, QA tester. ${person.status.toLowerCase()}.`,
     css: fontCSS(["mono"]) + css.join("") + reducedMotion,
     defs,

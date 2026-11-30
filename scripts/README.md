@@ -32,8 +32,8 @@ links to, so no daily commits pile up on `main`.
 - Words, the About card, the services, projects, honours, the tool matrix: `lib/content.mjs`
 - Pictures: `art/` (one file per picture)
 - Colours: `lib/theme.mjs` for the cards, the top of `art/hero.mjs` for the scene
-- The hero's story (when the idea lands, when the rocket goes): the `AT` timeline
-  at the top of `art/hero.mjs`
+- The hero's story (when the plane reaches the mailbox, when the bug gets out):
+  the `AT` timeline at the top of `art/hero.mjs`
 
 After editing, run `node scripts/static.mjs` and commit `assets/`.
 
