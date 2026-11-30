@@ -1,11 +1,12 @@
 // The hero: Kim's workshop, open late. A brick workshop on a quiet street,
 // with a neon sign on the roof, a lit garage with the workbench, an OPEN sign
-// in the window and a mailbox at the kerb with Kim's address beside it. A
-// paper plane (your idea) glides into the mailbox and the flag goes up; the
-// monitor upstairs starts typing and sparks fly at the bench; a bug gets out
-// of the jar, circles the street lamp with the moths and dives at Kuro, who
-// swats it (head of QA). Night for the dark theme, a sunny afternoon for the
-// light one.
+// in the window, a chalkboard on the pavement saying who is taking work, and
+// a mailbox at the kerb with Kim's address beside it. A paper plane (your
+// idea) glides into the mailbox and the flag goes up; the monitor upstairs
+// starts typing and sparks fly at the bench; a bug gets out of the jar,
+// circles the street lamp with the moths and comes for Kuro, who winds up and
+// swats it right out of the air (head of QA). Night for the dark theme, a
+// sunny afternoon for the light one.
 import { Pixels, art } from "../lib/pixels.mjs";
 import { svgDoc, fontCSS, esc, rng, n2 } from "../lib/svg.mjs";
 import { anim, timedKeyframes, stepKeyframes, reducedMotion, smilBegin } from "../lib/anim.mjs";
@@ -25,22 +26,30 @@ const SIGN = { x0: 150, x1: 224, y0: 21, y1: 31 };
 const UPSTAIRS = [154, 180, 206]; // three windows, 18 wide, rows 44 to 57
 const GARAGE = { x0: 154, x1: 204, y0: 62, open: 67 };
 const OPEN = { x0: 210, x1: 228, y0: 70, y1: 86 };
-const LAMP = { x: 86, head: 91, bulb: 95, y: 49 };
+const LAMP = { x: 86, head: 91, bulb: 95, y: 57 }; // low enough to clear the typed role
 const BOX = { x0: 131, x1: 142, y0: 81, y1: 88, post: 136 };
-const KURO = { x: 96, y: 67 }; // his sprite cell (32 x 32)
+const KURO = { x: 96, y: 67 }; // his sprite cell (32 x 32, one canvas pixel a dot)
 const JAR = { x: 186, y: 77 };
+const BOARD = { x0: 16, x1: 72, y0: 61, y1: 87 }; // the chalkboard on the pavement
+// Where the bug hangs in the air, just out of reach of Kuro's paw (the paw's
+// tip lands on canvas x 96, row 83, in the strike frame of his swat)
+const HOVER = { x: 87, y: 79 };
 
 // When everything happens, in seconds into the loop.
+// Kuro's swat is two frames, 0.16 s each, on a clock that starts at 0: the
+// paw is up while (t mod 0.32) >= 0.16 and down below that. 14.56 s is a
+// paw-up frame and 14.72 s the strike, so the bug is hit at 14.72.
 const AT = {
   plane: [2.4, 4.8],
   flag: [4.9, 21.5],
   typing: [5.2, 20.0],
   sparks: [6.0, 9.6],
   bugOut: 10.0,
-  dive: 14.1,
-  squash: 14.9,
-  swat: [14.5, 15.7],
-  fixed: [15.0, 16.8],
+  hover: 14.1, // it hangs in front of him, buzzing
+  swat: [14.56, 14.88], // wind up, strike
+  hit: 14.72,
+  landed: 15.2, // on its back on the pavement
+  fixed: [14.9, 16.8],
   back: 16.8, // a new bug waits in the jar for next time
 };
 
@@ -83,6 +92,8 @@ const THEMES = {
     trophy: { Y: "#ffc861", y: "#c98a12" },
     books: ["#ff5d6c", "#5ef2a6", "#7fb2ff", "#ffc861", "#c9cff7"],
     plant: { g: "#3fbf7f", d: "#2a8a5a", pot: "#c4432d" },
+    chalk: { b: "#11261f", dust: "#1d3a30", t: "#eef3ea", hi: "#ffd98a" },
+    fix: "#5ef2a6",
   },
   day: {
     sky: [
@@ -121,6 +132,8 @@ const THEMES = {
     trophy: { Y: "#ffc43a", y: "#c98a12" },
     books: ["#e8364e", "#22a06b", "#2f7fe8", "#e0a526", "#3a4570"],
     plant: { g: "#22a06b", d: "#177a50", pot: "#c4432d" },
+    chalk: { b: "#1e4436", dust: "#2b5646", t: "#f4f7f0", hi: "#ffd23a" },
+    fix: "#1f9d5c",
   },
 };
 
@@ -159,22 +172,57 @@ const PLANE = art(`
   SSS........
 `);
 
+// the bug: a ladybird of a thing, wings up and down
 const BUG = [
   art(`
-    .w...w.
-    .ww.ww.
-    ..RRR..
-    .RDRDR.
-    ..D.D..
+    w.D...D.w
+    ww.D.D.ww
+    .wwDDDww.
+    ..RRRRR..
+    .RRDRDRR.
+    .RRRRRRR.
+    ..RDRDR..
+    .D.....D.
   `),
   art(`
-    .......
-    www.www
-    ..RRR..
-    .RDRDR.
-    ..D.D..
+    ..D...D..
+    ...D.D...
+    ...DDD...
+    wwRRRRRww
+    wRRDRDRRw
+    .RRRRRRR.
+    ..RDRDR..
+    .D.....D.
   `),
 ];
+// knocked out of the air: on its back, legs up
+const BUG_DOWN = art(`
+  .D.D.D.D.
+  ..RRRRR..
+  .RRDRDRR.
+  ..RRRRR..
+  ...DDD...
+`);
+// the moment the paw lands
+const HIT = art(`
+  ....W....
+  .W..W..W.
+  ..W.Y.W..
+  ...YYY...
+  WWYYWYYWW
+  ...YYY...
+  ..W.Y.W..
+  .W..W..W.
+  ....W....
+`);
+const TICK = art(`
+  ......G
+  .....GG
+  G...GG.
+  GG.GG..
+  .GGG...
+  ..G....
+`);
 
 const SPARK = art(`
   ..W..
@@ -232,6 +280,31 @@ const BIRD = [
   `),
 ];
 
+// Kim's name in a 5 x 7 bitmap face, two canvas pixels a dot. Every letter
+// sits one dot from the next, so the name reads as a word (a monospace font
+// left wide gaps round the narrow letters).
+const FACE = {
+  A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+  E: ["####", "#...", "#...", "###.", "#...", "#...", "####"],
+  G: [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."],
+  I: ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"],
+  K: ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+  M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+  N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+  P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+  R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+  U: ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  Z: ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+  ".": [".", ".", ".", ".", ".", ".", "#"],
+  " ": ["..", "..", "..", "..", "..", "..", ".."],
+};
+/** One line of the face as rows of "#" and ".", a dot apart. */
+function faceRows(text) {
+  const glyphs = [...text.toUpperCase()].map((ch) => FACE[ch] ?? FACE[" "]);
+  return Array.from({ length: 7 }, (_, r) => glyphs.map((g) => g[r]).join("."));
+}
+
 // ------------------------------------------------------------- helpers
 const u = (v) => v * P; // canvas pixels to SVG units
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -278,7 +351,7 @@ function paintBack(T, night) {
     for (let i = 0; i < 300; i++) {
       const x = Math.floor(r() * W);
       const y = Math.floor(r() * 84);
-      const inText = x > 8 && x < 140 && y > 5 && y < 60;
+      const inText = x > 8 && x < 140 && y > 4 && y < 58;
       const onShop = x > SIGN.x0 - 3 && x < SHOP.x1 + 3 && y > SIGN.y0 - 3;
       const nearMoon = (x - 236) ** 2 + (y - 13) ** 2 < 15 ** 2;
       if (nearMoon || onShop || (x > 78 && x < 112 && y > 44) || (inText && r() < 0.85)) continue;
@@ -430,7 +503,8 @@ function paintBack(T, night) {
   for (let x = 10; x < W; x += 16) px.rect(x, FLOOR + 1, 1, 4, T.walk.seam);
   px.rect(0, FLOOR + 5, W, 1, T.curb);
   px.rect(0, FLOOR + 6, W, H - FLOOR - 6, T.road);
-  for (let x = 4; x < W; x += 18) px.rect(x, FLOOR + 10, 9, 1, T.lane);
+  // lane marks, with a gap where the address is painted on the road
+  for (let x = 4; x < W; x += 18) if (x + 9 < 86 || x > 160) px.rect(x, FLOOR + 10, 9, 1, T.lane);
 
   // ---- the street lamp
   const l = LAMP;
@@ -440,6 +514,22 @@ function paintBack(T, night) {
   px.rect(l.x, l.y - 1, 10, 1, T.post);
   px.rect(l.head, l.y, 8, 3, T.postD);
   px.rect(l.head + 1, l.y + 3, 6, 1, T.bulb);
+
+  // ---- the chalkboard on the pavement: a wooden frame on two legs
+  const s = BOARD;
+  px.rect(s.x0 + 4, s.y1, 2, FLOOR - s.y1, T.wood.leg);
+  px.rect(s.x1 - 6, s.y1, 2, FLOOR - s.y1, T.wood.leg);
+  px.rect(s.x0 + 3, FLOOR - 1, 4, 1, T.wood.side);
+  px.rect(s.x1 - 7, FLOOR - 1, 4, 1, T.wood.side);
+  px.rect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0, T.wood.side);
+  px.rect(s.x0, s.y0, s.x1 - s.x0, 1, T.wood.top);
+  px.rect(s.x0 + 2, s.y0 + 2, s.x1 - s.x0 - 4, s.y1 - s.y0 - 4, T.chalk.b);
+  // old chalk, wiped but not gone
+  const rc = rng(5);
+  for (let i = 0; i < 26; i++) px.set(s.x0 + 3 + Math.floor(rc() * (s.x1 - s.x0 - 6)), s.y0 + 3 + Math.floor(rc() * (s.y1 - s.y0 - 6)), T.chalk.dust);
+  // a chalk tray along the bottom
+  px.rect(s.x0 + 1, s.y1 - 1, s.x1 - s.x0 - 2, 1, T.wood.top);
+  px.rect(s.x0 + 8, s.y1 - 2, 4, 1, T.chalk.t);
 
   // ---- the mailbox (its flag moves, so it is drawn later)
   const b = BOX;
@@ -567,37 +657,56 @@ function sparks(T, css) {
 }
 
 function bug(T, css) {
-  const frames = BUG.map((rows, i) => `<g class="bf${i}">${sprite(rows, T.bug).toSVG(P / 2)}</g>`).join("");
-  css.push(stepKeyframes("bf0", 0.3, [[0, 0.15]]), stepKeyframes("bf1", 0.3, [[0.15, 0.3]]));
-  css.push(`.bf0{${anim("bf0", 0.3, { timing: "step-end" })}}.bf1{opacity:0;${anim("bf1", 0.3, { timing: "step-end" })}}`);
-  // in the jar, waiting
-  const jarBug = sprite(BUG[0], T.bug).toSVG(P / 2, { x: u(JAR.x + 1) + 2, y: u(JAR.y + 3) });
+  const pal = { R: T.bug.R, D: T.bug.D, w: T.bug.w };
+  const frames = BUG.map((rows, i) => `<g class="bf${i}">${sprite(rows, pal).toSVG(P)}</g>`).join("");
+  css.push(stepKeyframes("bf0", 0.2, [[0, 0.1]]), stepKeyframes("bf1", 0.2, [[0.1, 0.2]]));
+  css.push(`.bf0{${anim("bf0", 0.2, { timing: "step-end" })}}.bf1{opacity:0;${anim("bf1", 0.2, { timing: "step-end" })}}`);
+  // in the jar, waiting (half size, it is far away on the bench)
+  const jarBug = sprite(BUG[1], pal).toSVG(P / 2, { x: u(JAR.x + 1) + 1, y: u(JAR.y + 2) });
   const inJar = during(css, "bug-jar", [[0, AT.bugOut], [AT.back, LOOP]], jarBug, { still: true });
-  // out of the jar, out of the garage, round the lamp, down at Kuro
-  const c = [LAMP.bulb, LAMP.y + 6];
+  // out of the jar and the garage, twice round the lamp, then down to hang
+  // in front of Kuro, buzzing, until the paw lands
+  const c = [LAMP.bulb - 4, LAMP.y + 2];
+  const H = HOVER;
   const path = [
-    [0, u(JAR.x + 1), u(JAR.y + 2)],
-    [AT.bugOut, u(JAR.x + 1), u(JAR.y + 2), "ease-out"],
-    [10.8, u(170), u(71), "ease-in-out"],
-    [11.6, u(140), u(64), "ease-in-out"],
-    [12.2, u(c[0] + 6), u(c[1] - 2)],
-    [12.6, u(c[0]), u(c[1] - 6)],
-    [13.0, u(c[0] - 6), u(c[1] - 1)],
-    [13.4, u(c[0]), u(c[1] + 4)],
-    [13.8, u(c[0] + 5), u(c[1] - 2), "ease-in"],
-    [AT.squash, u(103), u(84)],
-    [LOOP, u(103), u(84)],
+    [0, u(JAR.x), u(JAR.y)],
+    [AT.bugOut, u(JAR.x), u(JAR.y), "ease-out"],
+    [10.8, u(168), u(66), "ease-in-out"],
+    [11.6, u(138), u(56), "ease-in-out"],
+    [12.1, u(c[0] + 9), u(c[1])],
+    [12.4, u(c[0]), u(c[1] - 7)],
+    [12.7, u(c[0] - 9), u(c[1])],
+    [13.0, u(c[0]), u(c[1] + 7)],
+    [13.3, u(c[0] + 9), u(c[1])],
+    [13.6, u(c[0]), u(c[1] - 7), "ease-in"],
+    [AT.hover, u(H.x - 2), u(H.y - 6), "ease-out"],
+    [14.3, u(H.x), u(H.y - 1)],
+    [14.45, u(H.x - 1), u(H.y + 1)],
+    [14.6, u(H.x + 1), u(H.y - 1)],
+    [AT.hit, u(H.x), u(H.y)],
+    [LOOP, u(H.x), u(H.y)],
   ];
-  const flying = during(css, "bug-fly", [[AT.bugOut, AT.squash]], moving(css, "bug-go", path, frames));
-  // squashed: a spark, and the verdict
-  const puff = during(css, "squash", [[AT.squash, AT.squash + 0.5]], sprite(SPARK, { W: T.spark }).toSVG(P, { x: u(101), y: u(82) }));
+  const flying = during(css, "bug-fly", [[AT.bugOut, AT.hit]], moving(css, "bug-go", path, frames));
+  // the hit, where paw meets bug
+  const hit = during(css, "hit", [[AT.hit, AT.hit + 0.26]], sprite(HIT, { W: "#ffffff", Y: T.spark }).toSVG(P, { x: u(H.x + 3), y: u(H.y - 1) }));
+  // knocked out of the air: on its back, down to the pavement, then gone
+  const down = sprite(BUG_DOWN, pal).toSVG(P);
+  const fall = [
+    [0, u(H.x - 2), u(H.y + 1)],
+    [AT.hit, u(H.x - 2), u(H.y + 1), "ease-in"],
+    [AT.landed, u(H.x - 5), u(FLOOR - 5)],
+    [LOOP, u(H.x - 5), u(FLOOR - 5)],
+  ];
+  const fallen = during(css, "bug-down", [[AT.hit, AT.back]], moving(css, "bug-fall", fall, down));
+  // the verdict, over the spot
+  const tick = sprite(TICK, { G: T.fix }).toSVG(P, { x: u(101), y: u(57) });
   const fixed = during(
     css,
     "fixed",
     [AT.fixed],
-    `<text class="m" x="${u(99)}" y="${u(65)}" font-size="12" letter-spacing="1" fill="${T.accent}">BUG FIXED</text>`,
+    tick + `<text class="m" x="${u(110)}" y="${u(62) + 2}" font-size="13" letter-spacing="1" fill="${T.accent}">BUG FIXED</text>`,
   );
-  return inJar + flying + puff + fixed;
+  return inJar + flying + hit + fallen + fixed;
 }
 
 function moths(T, css) {
@@ -611,6 +720,20 @@ function moths(T, css) {
   return (
     `<g transform="translate(${cx} ${cy})"><g style="${anim("orbit", 2.9)}"><g transform="translate(26 0)">${frames}</g></g></g>` +
     `<g transform="translate(${cx} ${cy + 6})"><g style="${anim("orbit2", 4.1, { delay: -1.3 })}"><g transform="translate(0 38)">${frames}</g></g></g>`
+  );
+}
+
+/** Who is taking work, in chalk, with a live dot. */
+function chalkboard(T, css) {
+  const cx = u((BOARD.x0 + BOARD.x1) / 2);
+  const line = (y, size, fill, text, extra = "") =>
+    `<text class="m" x="${cx}" y="${y}" font-size="${size}" text-anchor="middle" letter-spacing="1" fill="${fill}"${extra}>${esc(text)}</text>`;
+  return (
+    `<circle cx="${cx - 52}" cy="${u(BOARD.y0) + 15}" r="3.5" fill="${T.live}" style="${anim("pulse", 1.8, { timing: "ease-in-out" })}"/>` +
+    line(u(BOARD.y0) + 19, 12, T.chalk.hi, "NOW TAKING", ` dx="6"`) +
+    line(u(BOARD.y0) + 42, 15, T.chalk.t, "FREELANCE") +
+    line(u(BOARD.y0) + 62, 15, T.chalk.t, "+ INTERNSHIPS") +
+    `<path d="M${cx - 40} ${u(BOARD.y0) + 72}h80" stroke="${T.chalk.t}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 4"/>`
   );
 }
 
@@ -724,16 +847,23 @@ function textBlock(T, css) {
   const x = 56;
   css.push(`@keyframes caret{0%{opacity:1}50%{opacity:0}}`);
   css.push(`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}`);
-  const name = (line, y) =>
-    `<text x="${x + 4}" y="${y + 4}" fill="${T.shadow}">${esc(line)}</text><text x="${x}" y="${y}" fill="${T.ink}">${esc(line)}</text>`;
+  // the name: a shadow one pixel down and right, then the ink
+  const face = new Pixels(W, H);
+  const lines = [
+    [person.name[0], 9],
+    [person.name[1], 27],
+  ];
+  for (const [tone, d] of [[T.shadow, 1], [T.ink, 0]])
+    for (const [text, y0] of lines)
+      faceRows(text).forEach((row, r) =>
+        [...row].forEach((ch, c) => {
+          if (ch === "#") face.rect(x / P + c * 2 + d, y0 + r * 2 + d, 2, 2, tone);
+        }),
+      );
   const roles = typeRoles(T, x + 30, 212, 22);
-  const pillW = 30 + [...person.status].length * (13 * 0.6364 + 1.8) + 12;
   const body =
+    `<g shape-rendering="crispEdges">${face.toSVG(P)}</g>` +
     `<g class="m">` +
-    `<rect x="${x}" y="28" rx="14" width="${n2(pillW)}" height="28" fill="${T.pill}" fill-opacity=".78" stroke="${T.line}"/>` +
-    `<circle cx="${x + 16}" cy="42" r="5" fill="${T.live}" style="${anim("pulse", 1.8, { timing: "ease-in-out" })}"/>` +
-    `<text x="${x + 30}" y="46.5" font-size="13" letter-spacing="1.8" fill="${T.status}">${esc(person.status)}</text>` +
-    `<g font-size="60">${name(person.name[0], 112)}${name(person.name[1], 172)}</g>` +
     `<text x="${x}" y="212" font-size="22" fill="${T.accent}">&gt;</text>` +
     roles.body +
     `</g>`;
@@ -759,8 +889,7 @@ export function hero(mode) {
       { act: "idle", until: 5.8 },
       { act: "scratch", until: 7.0 },
       { act: "idle", until: 10.2 },
-      { act: "alert", until: 11.2 },
-      { act: "idle", until: AT.swat[0] },
+      { act: "alert", until: AT.swat[0] },
       { act: "swatW", until: AT.swat[1] },
       { act: "idle", until: 18.0 },
       { act: "scratch", until: 19.2 },
@@ -799,6 +928,7 @@ export function hero(mode) {
     mailFlag(T, css) +
     emailLine(T) +
     `</g>` +
+    chalkboard(T, css) +
     text.body +
     kuro.body +
     `<g shape-rendering="crispEdges">` +
@@ -816,10 +946,11 @@ export function hero(mode) {
     title: "Adrian Kim P. De Guzman",
     desc:
       `${scene}: Kim's workshop, a brick building on a quiet street with a sign on the roof that reads KIM'S WORKSHOP, ` +
-      `a garage with a workbench, tools and a laptop, an OPEN sign in the window, and a mailbox at the kerb beside the address ` +
-      `${contact.email}. A paper plane, your idea, glides into the mailbox and the flag goes up. The monitor upstairs starts ` +
-      `typing and sparks fly at the bench. A bug escapes from a jar, circles the street lamp and dives at Kuro the black cat, ` +
-      `who swats it: bug fixed. ` +
+      `a garage with a workbench, tools and a laptop, an OPEN sign in the window, a chalkboard on the pavement that reads ` +
+      `NOW TAKING FREELANCE + INTERNSHIPS, and a mailbox at the kerb beside the address ${contact.email}. A paper plane, ` +
+      `your idea, glides into the mailbox and the flag goes up. The monitor upstairs starts typing and sparks fly at the ` +
+      `bench. A bug escapes from a jar, circles the street lamp and hangs in front of Kuro the black cat, who winds up and ` +
+      `swats it out of the air: it lands on its back, and the verdict reads BUG FIXED. ` +
       `Text: Adrian Kim P. De Guzman, full-stack developer, mobile developer, QA tester. ${person.status.toLowerCase()}.`,
     css: fontCSS(["mono"]) + css.join("") + reducedMotion,
     defs,
