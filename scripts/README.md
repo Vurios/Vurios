@@ -5,7 +5,7 @@ There are no dependencies: Node 18 or newer is all they need.
 
 | Command | What it draws |
 |---|---|
-| `node scripts/static.mjs` | the hero, the patches, the mission cards, the manifest, the link buttons and the footer, into `assets/` |
+| `node scripts/static.mjs` | the hero, the About card, the services, the patches, the mission cards, the manifest, the link buttons and the footer, into `assets/` |
 | `GITHUB_TOKEN=$(gh auth token) node scripts/live.mjs` | the telemetry and the sky, into `dist/` |
 
 Both take `--freeze <seconds>` to hold every animation at one moment (handy
@@ -29,9 +29,11 @@ links to, so no daily commits pile up on `main`.
 
 ## Where to change things
 
-- Words, projects, honours, the tool matrix: `lib/content.mjs`
+- Words, the About card, the services, projects, honours, the tool matrix: `lib/content.mjs`
 - Pictures: `art/` (one file per picture)
 - Colours: `lib/theme.mjs` for the cards, the top of `art/hero.mjs` for the scene
+- The hero's story (when the idea lands, when the rocket goes): the `AT` timeline
+  at the top of `art/hero.mjs`
 
 After editing, run `node scripts/static.mjs` and commit `assets/`.
 

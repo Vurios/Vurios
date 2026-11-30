@@ -4,9 +4,7 @@
 export const person = {
   name: ["ADRIAN KIM", "P. DE GUZMAN"],
   roles: ["full-stack developer", "mobile developer", "QA tester"],
-  place: "LIGAO CITY, ALBAY, PH",
-  coords: "13.24°N 123.54°E",
-  status: "OPEN TO OPPORTUNITIES",
+  status: "AVAILABLE FOR FREELANCE & INTERNSHIPS",
 };
 
 export const links = [
@@ -15,6 +13,57 @@ export const links = [
   { id: "linkedin", label: "LINKEDIN", href: "https://www.linkedin.com/in/adrian-kim-de-guzman-2b3683367/" },
   { id: "resume", label: "RESUME", href: "https://kim-deguzman.vercel.app/resume.pdf" },
 ];
+
+/** The About card: a general introduction, with the NASA win up front. */
+export const about = {
+  kicker: "HELLO, I'M KIM",
+  meta: "FULL-STACK · MOBILE · QA",
+  headline: "I build web and mobile apps, from first sketch to launch day.",
+  body:
+    "Full-stack and mobile developer, QA tester and IT student at Bicol University Polangui. " +
+    "I plan, design, build and test the whole product, with AI where it genuinely helps.",
+  openTo: ["FREELANCE", "INTERNSHIPS", "COLLABORATIONS"],
+  award: {
+    title: "GRAND CHAMPION",
+    event: "NASA SPACE APPS CHALLENGE",
+    where: "LEGAZPI 2026 · PIECES OF HOME",
+    chip: "GLOBAL NOMINEE",
+  },
+};
+
+/** What clients can hire Kim for, each with the projects that prove it. */
+export const services = [
+  {
+    icon: "web",
+    title: "WEB APPS",
+    line: "Dashboards, portals and reporting systems, from database to screen.",
+    seen: "DEVTAYO · PIECES OF HOME",
+  },
+  {
+    icon: "mobile",
+    title: "MOBILE APPS",
+    line: "Android and cross-platform apps that work out in the field.",
+    seen: "ARGUSPH · SARO",
+  },
+  {
+    icon: "ai",
+    title: "AI FEATURES",
+    line: "Assistants, smart search and photo scanning built into your product.",
+    seen: "SARO · BOOK COLLECTION",
+  },
+  {
+    icon: "qa",
+    title: "QA & TESTING",
+    line: "Test plans and bug hunts, so problems turn up before your users do.",
+    seen: "EVERY RELEASE I SHIP",
+  },
+];
+
+/** Where "start a mission" goes. */
+export const contact = {
+  email: "deguzmanadriankim@gmail.com",
+  mailto: "mailto:deguzmanadriankim@gmail.com?subject=New%20project%20for%20Kim",
+};
 
 /** Projects, newest first, as they appear on the portfolio. */
 export const missions = [
@@ -33,8 +82,8 @@ export const missions = [
     slug: "devtayo",
     code: "DT",
     name: "DevTayo",
-    kind: "COMMUNITY PLATFORM · TSA, BU POLANGUI",
-    line: "Verified BU students show their projects and find teammates through skill-based matching. Led as project lead.",
+    kind: "COMMUNITY PLATFORM · TSA, BICOL UNIVERSITY POLANGUI",
+    line: "Verified Bicol University students show their projects and find teammates through skill-based matching. I led the project.",
     stack: ["React", "TypeScript", "Supabase", "PostgreSQL"],
     cta: "VISIT DEVTAYO",
     href: "https://devtayo.tsa-bu.workers.dev",
@@ -64,7 +113,7 @@ export const missions = [
     slug: "library",
     code: "LB",
     name: "AI Book Collection System",
-    kind: "CAPSTONE · BU POLANGUI",
+    kind: "CAPSTONE · BICOL UNIVERSITY POLANGUI",
     line: "Scan a book cover and the catalog fills itself in; ask the collection questions in plain language.",
     stack: ["PHP", "JavaScript", "Firebase", "Gemini Vision"],
     cta: "SEE IT ON THE PORTFOLIO",

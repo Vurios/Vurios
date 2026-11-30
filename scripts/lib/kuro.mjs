@@ -16,10 +16,11 @@ export const ACTS = {
   sleep: ["2,0", "2,1"],
   walkE: ["3,0", "3,1"],
   walkW: ["4,2", "4,3"],
+  swatW: ["4,0", "4,1"],
 };
 
 /** How long each frame of a looping action lasts, in seconds. */
-const FRAME = { walkE: 0.28, walkW: 0.28, scratch: 0.13, sleep: 0.75 };
+const FRAME = { walkE: 0.28, walkW: 0.28, scratch: 0.13, sleep: 0.75, swatW: 0.16 };
 
 /**
  * One <symbol> per cell. `rim` paints the dark edge pixels that face the

@@ -1,9 +1,11 @@
-// The sign-off: Kuro asleep on a crescent moon (or a cloud, by day).
+// The sign-off: Kuro asleep on a crescent moon (or a cloud, by day), and an
+// invitation to send an idea down the line. The README links it to email.
 import { Pixels, art } from "../lib/pixels.mjs";
 import { svgDoc, fontCSS, esc, rng, measure } from "../lib/svg.mjs";
 import { anim, reducedMotion } from "../lib/anim.mjs";
 import { THEME } from "../lib/theme.mjs";
 import { kuroSymbols, ACTS } from "../lib/kuro.mjs";
+import { contact } from "../lib/content.mjs";
 
 const W = 1000;
 const H = 168;
@@ -53,15 +55,16 @@ export function footer(mode) {
   const css =
     `@keyframes s0{0%{opacity:1}50%{opacity:0}}@keyframes s1{0%{opacity:0}50%{opacity:1}}` +
     `@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`;
-  const lines = night
-    ? ["KURO IS ON NIGHT WATCH.", "The telemetry and the sky above redraw themselves every morning."]
-    : ["KURO IS NAPPING IN THE SUN.", "The telemetry and the star atlas above redraw themselves every morning."];
+  const lines = [
+    "GOT AN IDEA? SEND IT DOWN THE LINE.",
+    night ? "Kuro is on night watch. Write me a few lines and let's build it." : "Kuro is napping in the sun. Write me a few lines and let's build it.",
+  ];
   if (measure(lines[1], 16, "sans") > W - 330) throw new Error("footer line too long");
   return svgDoc({
     width: W,
     height: H,
-    title: "Kuro, asleep",
-    desc: `${lines[0]} ${lines[1]} kim-deguzman.vercel.app`,
+    title: "Got an idea?",
+    desc: `${lines[0]} ${lines[1]} ${contact.email}, kim-deguzman.vercel.app`,
     css: fontCSS(["mono", "sans"]) + css + reducedMotion,
     defs: kuroSymbols("f", { rim: night ? "#3e4a96" : null, cells: ACTS.sleep }),
     body:
@@ -75,6 +78,6 @@ export function footer(mode) {
       `</g></g>` +
       `<text class="m" x="300" y="66" font-size="18" letter-spacing="2" fill="${t.ink}">${esc(lines[0])}</text>` +
       `<text class="s" x="300" y="98" font-size="16" fill="${t.mute}">${esc(lines[1])}</text>` +
-      `<text class="m" x="300" y="132" font-size="12.5" letter-spacing="2" fill="${t.accent}">KIM-DEGUZMAN.VERCEL.APP  ·  LIGAO CITY, ALBAY, PH</text>`,
+      `<text class="m" x="300" y="132" font-size="12.5" letter-spacing="2" fill="${t.accent}">${esc(contact.email.toUpperCase())} ↗  ·  KIM-DEGUZMAN.VERCEL.APP</text>`,
   });
 }

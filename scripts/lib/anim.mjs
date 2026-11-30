@@ -39,9 +39,14 @@ export function stepKeyframes(name, period, intervals, prop = "opacity", on = 1,
   return `@keyframes ${name}{${frames.join("")}}`;
 }
 
-/** Keyframes from [time, cssValue] pairs across one loop of `period` seconds. */
+/**
+ * Keyframes from [time, cssValue, easing?] across one loop of `period`
+ * seconds. An easing applies from that keyframe to the next one.
+ */
 export function timedKeyframes(name, period, points, prop = "transform") {
-  const frames = points.map(([t, v]) => `${p((t / period) * 100)}%{${prop}:${v}}`);
+  const frames = points.map(
+    ([t, v, ease]) => `${p((t / period) * 100)}%{${prop}:${v}${ease ? `;animation-timing-function:${ease}` : ""}}`,
+  );
   return `@keyframes ${name}{${frames.join("")}}`;
 }
 

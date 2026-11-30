@@ -108,7 +108,7 @@ export function sky(mode, { gh }) {
   const right = `${gh.activeDays} ACTIVE DAYS · LONGEST STREAK ${gh.longestStreak} ${gh.longestStreak === 1 ? "DAY" : "DAYS"}`;
   const body =
     frame(t, W, H, {
-      label: night ? "THE SKY OVER LIGAO" : "STAR ATLAS · LIGAO",
+      label: night ? "THE COMMIT SKY" : "A STAR ATLAS OF COMMITS",
       meta: `${gh.total} CONTRIBUTIONS · ONE STAR PER DAY`,
       live: true,
       seed: 9,
@@ -125,7 +125,7 @@ export function sky(mode, { gh }) {
   return svgDoc({
     width: W,
     height: H,
-    title: "The sky over Ligao: a year of contributions",
+    title: "The commit sky: a year of contributions",
     desc:
       `A star chart of the last year on GitHub, one star per day, brighter for busier days: ${gh.total} contributions over ${gh.activeDays} active days. ` +
       `The brightest day was ${b ? fmt(b.date) : "none yet"} with ${b ? b.count : 0} contributions; the longest streak was ${gh.longestStreak} days. ` +
