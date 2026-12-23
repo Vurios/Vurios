@@ -31,7 +31,7 @@ links to, so no daily commits pile up on `main`.
 
 - Words, the About card, the services, projects, honours, the tech stack: `lib/content.mjs`
 - Pictures: `art/` (one file per picture)
-- The building on each project card: `art/street.mjs` (walls, roof, the scene on the
+- The building on each project card: `art/street.mjs` (walls, roof, the people on the
   pavement), with the people and props in `art/cast.mjs` and the drawing kit in
   `lib/scene.mjs`. The screens in its window are `data/screens/<project>-<n>.jpg`,
   800 x 500, shown in order

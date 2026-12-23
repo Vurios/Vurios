@@ -1,8 +1,9 @@
-// One building per project (see street.mjs), and beside it the words: what it
-// won or what it is, and one line about it. The button under it is a picture
-// of its own (see foot.mjs), so that only the button is a link.
+// One building per project (see street.mjs), and beside it, on open sky, the
+// words: the project's name, what it won or what it is, and one line about it.
+// The button under it is a picture of its own (see foot.mjs), so that only the
+// button is a link.
 import { Pixels, art } from "../lib/pixels.mjs";
-import { svgDoc, fontCSS, esc, balance } from "../lib/svg.mjs";
+import { svgDoc, fontCSS, esc, balance, measure, n2 } from "../lib/svg.mjs";
 import { reducedMotion } from "../lib/anim.mjs";
 import { THEME } from "../lib/theme.mjs";
 import { missions } from "../lib/content.mjs";
@@ -24,23 +25,24 @@ export function missionCard(mode, index) {
   const t = THEME[mode];
   const m = missions[index];
   const night = mode === "night";
-  const { panel: p, textX: x, textW } = street(m.slug, m.name, mode, index % 2 === 0);
+  const { panel: p, textX: x, textW } = street(m.slug, mode, index % 2 === 0);
 
-  // the words, over the far roofs
-  let y = 50;
-  let words = "";
-  let over = balance(m.award ?? m.kind, 14, textW - (m.award ? 30 : 0), "mono");
-  if (over.length > 1) over = (m.award ?? m.kind).split(" · "); // break at the dot, not beside it
+  // the name as large as its room allows, then the rest at one size
+  const name = m.name.toUpperCase();
+  const size = Math.min(34, Math.floor((textW / measure(name, 100)) * 100));
+  let words = `<text class="m" x="${x}" y="62" font-size="${size}" fill="${t.ink}">${esc(name)}</text>`;
   if (m.award) {
     const px = new Pixels(9, 8);
     px.sprite(0, 0, MEDAL, { R: night ? "#5aa0ff" : "#2f5fbf", Y: night ? "#ffc861" : "#d99a1e", H: "#fff6d6" });
-    words += `<g shape-rendering="crispEdges">${px.toSVG(2, { x, y: y - 14 })}</g>`;
+    words += `<g shape-rendering="crispEdges">${px.toSVG(2, { x, y: 78 })}</g>`;
   }
-  over.forEach((l, i) => (words += `<text class="m" x="${x + (m.award ? 28 : 0)}" y="${y + i * 20}" font-size="14" fill="${m.award ? t.accent : t.mute}">${esc(l)}</text>`));
-  y += over.length * 20 + 18;
-  const lines = balance(m.line, 19, textW, "sansBold");
-  if (lines.length > 7) throw new Error(`mission ${m.slug}: the line runs to ${lines.length} lines`);
-  lines.forEach((l, i) => (words += `<text class="s" x="${x}" y="${y + i * 26}" font-size="19" font-weight="600" fill="${t.ink}">${esc(l)}</text>`));
+  const over = m.award ?? m.kind;
+  const indent = m.award ? 26 : 0;
+  if (measure(over, 14) > textW - indent) throw new Error(`mission ${m.slug}: "${over}" is too wide`);
+  words += `<text class="m" x="${n2(x + indent)}" y="91" font-size="14" fill="${m.award ? t.accent : t.mute}">${esc(over)}</text>`;
+  const lines = balance(m.line, 18, textW, "sansBold");
+  if (lines.length > 3) throw new Error(`mission ${m.slug}: the line runs to ${lines.length} lines`);
+  lines.forEach((l, i) => (words += `<text class="s" x="${x}" y="${123 + i * 25}" font-size="18" font-weight="600" fill="${t.ink}">${esc(l)}</text>`));
 
   return svgDoc({
     width: WIDE,

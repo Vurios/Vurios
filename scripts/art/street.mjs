@@ -1,7 +1,8 @@
 // The projects as the rest of Kim's street. Each one is a building whose
-// display window holds the project's real screens, with the people who use it
-// out on the pavement. Drawn on one canvas, 250 x 136 pixels, four SVG units
-// each; every building stands on the same pavement as the one before it.
+// display window holds the project's real screens; beside it, the words have
+// the open sky to themselves and the people who use it stand on the pavement
+// below. Drawn on one canvas, 250 x 98 pixels, four SVG units each; every
+// building stands on the same pavement as the one before it.
 import { art } from "../lib/pixels.mjs";
 import { rng, n2 } from "../lib/svg.mjs";
 import { kuroSymbols, kuroActor } from "../lib/kuro.mjs";
@@ -9,20 +10,21 @@ import { K, Panel, at } from "../lib/scene.mjs";
 import { person, ENVELOPE, POST, CAR, KURO_HEAD, KURO, CAP } from "./cast.mjs";
 
 export const WIDE = 1000;
-export const TALL = 544;
-const GROUND = 124; // where feet stand
-export const CURB = 133 * 4; // where the street ends and the card shows, in units
-const HOUSE = 149; // width of a building
+const GROUND = 89; // where feet stand
+export const CURB = (GROUND + 9) * 4; // where the street ends and the card shows, in units
+export const TALL = CURB + 10;
+const HOUSE = 110; // width of a building
 const ROOF = 18; // its top edge
-const WINDOW = { x: 6, y: 34, w: 137, h: 86 }; // the display window, in the building
-const SIDE = 82; // width of the pavement scene beside it
+const WINDOW = { x: 7, y: 23, w: 96, h: 60 }; // the display window, in the building
+const SIDE = 112; // width of the street beside it
+const EDGE = 8; // the margin at either end
 
 const SKY = {
   night: { sky: "#121a45", far: "#1a2356", lit: "#38427f", star: "#8f9ad8", path: "#39447f", kerb: "#6572b8", edge: "#232c5e", road: "#0c1233", metal: "#dfe3f6", stone: "#c9cff0", moon: "#ffe9a8" },
   day: { sky: "#dcecfb", far: "#c5dcf1", lit: "#e9f4fd", star: "#ffffff", path: "#d8ccb2", kerb: "#b7a887", edge: "#efe7d3", road: "#7f8aa6", metal: "#7381b3", stone: "#a3aee0", moon: "#f2b93b" },
 };
 
-/** Each building: wall, its shade, trim, the name board and its lettering, the window frame. */
+/** Each building: wall, its shade, trim, its dark and its accent, the window frame. */
 const HOUSES = {
   "pieces-of-home": { wall: "#6b3f63", shade: "#54304e", trim: "#e0a56c", board: "#2b1a38", ink: "#ffc861", frame: "#f0c08a", roof: observatory, side: toyshop },
   devtayo: { wall: "#5b66a8", shade: "#48528c", trim: "#eef0ff", board: "#28304a", ink: "#ffb39c", frame: "#eef0ff", roof: campus, side: students },
@@ -46,12 +48,12 @@ function kuro(p, x, y, rim, script, rest) {
 
 // ------------------------------------------------------------ the street
 /** The whole picture for one project; the building stands left or right. */
-export function street(slug, name, mode, left) {
+export function street(slug, mode, left) {
   const h = HOUSES[slug];
   const s = SKY[mode];
   const p = new Panel(`st-${slug}`, WIDE, TALL, 0);
-  const bx = left ? 6 : 250 - 6 - HOUSE;
-  const sx = left ? bx + HOUSE + 7 : 6;
+  const bx = left ? EDGE : 250 - EDGE - HOUSE;
+  const sx = left ? bx + HOUSE + 12 : EDGE;
   p.fill(s.sky);
 
   // the sky, and roofs farther off, low and quiet behind the words
@@ -59,19 +61,19 @@ export function street(slug, name, mode, left) {
   const r = rng(slug.length * 7 + 3);
   if (mode === "night") {
     // stars keep clear of the words
-    for (let i = 0; i < 60; i++) {
-      const [x, y] = [Math.floor(r() * 250), Math.floor(r() * 74)];
-      if (x < sx - 3 || x > sx + SIDE || y < 6 || y > 48) back.set(x, y, s.star);
+    for (let i = 0; i < 46; i++) {
+      const [x, y] = [Math.floor(r() * 250), Math.floor(r() * 56)];
+      if (x < sx - 3 || x > sx + SIDE || y < 7 || y > 46) back.set(x, y, s.star);
     }
   }
   else
-    for (const [x, y, w] of [[sx + 52, 66, 20], [sx + 4, 74, 15]]) {
+    for (const [x, y, w] of [[sx + 86, 55, 20]]) {
       back.rect(x + 3, y - 3, w - 8, 3, s.star);
       back.rect(x, y, w, 3, s.star);
     }
   for (let x = sx - 8; x < sx + SIDE + 8; ) {
     const w = 10 + Math.floor(r() * 9);
-    const top = 88 + Math.floor(r() * 17);
+    const top = GROUND - 28 + Math.floor(r() * 13);
     back.rect(x, top, w, GROUND - top, s.far);
     for (let y = top + 4; y < GROUND - 5; y += 6) for (let k = 2; k < w - 3; k += 4) if (r() < 0.4) back.rect(x + k, y, 2, 2, s.lit);
     x += w + 1;
@@ -79,8 +81,8 @@ export function street(slug, name, mode, left) {
   back.rect(0, GROUND - 2, 250, 1, s.kerb);
   back.rect(0, GROUND - 1, 250, 7, s.path);
   for (let x = 8; x < 250; x += 22) back.rect(x, GROUND, 1, 5, s.edge);
-  back.rect(0, 130, 250, 1, s.kerb);
-  back.rect(0, 131, 250, 2, s.road);
+  back.rect(0, GROUND + 6, 250, 1, s.kerb);
+  back.rect(0, GROUND + 7, 250, 2, s.road);
   p.print(back);
 
   // the building: brick, a base, corner stones and a cornice
@@ -93,19 +95,14 @@ export function street(slug, name, mode, left) {
   h.roof(c, bx, h, s);
   c.rect(bx - 2, ROOF - 2, HOUSE + 4, 2, h.trim);
   c.rect(bx - 2, ROOF, HOUSE + 4, 1, h.shade);
-  // the name board
-  c.rect(bx + 4, ROOF + 2, HOUSE - 8, 12, h.trim);
-  c.rect(bx + 5, ROOF + 3, HOUSE - 10, 10, h.board);
   // the window frame, and its sill
   const wx = bx + WINDOW.x;
   c.rect(wx - 2, WINDOW.y - 2, WINDOW.w + 4, WINDOW.h + 4, h.frame);
   c.rect(wx - 1, WINDOW.y - 1, WINDOW.w + 2, WINDOW.h + 2, "#0a0f26");
   p.print(c);
-  const size = 28;
-  p.add(`<text class="m" x="${(bx + HOUSE / 2) * K}" y="${(ROOF + 8) * K + 10}" text-anchor="middle" font-size="${size}" letter-spacing="2" fill="${h.ink}">${name.toUpperCase()}</text>`);
 
   // what is in the window: the real screens, one after the other
-  const shown = { "pieces-of-home": 3, devtayo: 3, saro: 2, argusph: 2, library: 3 }[slug];
+  const shown = { "pieces-of-home": 3, devtayo: 3, saro: 2, argusph: 3, library: 3 }[slug];
   const glass = new Panel(`${p.id}g`, WINDOW.w * K, WINDOW.h * K, 0);
   glass.screens(Array.from({ length: shown }, (_, i) => `${slug}-${i + 1}`), 5);
   p.css += glass.css;
@@ -113,7 +110,7 @@ export function street(slug, name, mode, left) {
   p.add(`<g transform="translate(${wx * K} ${WINDOW.y * K})"><g clip-path="url(#${p.id}w)">${glass.body}</g></g>`);
 
   h.side(p, sx, mode);
-  return { panel: p, textX: sx * K + 6, textW: SIDE * K - 14 };
+  return { panel: p, textX: sx * K, textW: SIDE * K };
 }
 
 // ----------------------------------------------------------------- roofs
@@ -126,19 +123,19 @@ function observatory(c, x, h, s) {
   }
   c.rect(x + 23, 4, 7, 12, "#141a3a");
   for (let i = 0; i < 11; i++) c.rect(x + 25 + i, 11 - i, 4, 3, i > 8 ? h.ink : "#8a93c2");
-  c.rect(x + 112, 6, 9, 12, h.shade);
-  c.rect(x + 110, 4, 13, 3, h.trim);
+  c.rect(x + 90, 6, 9, 12, h.shade);
+  c.rect(x + 88, 4, 13, 3, h.trim);
   // a paper moon over the shop
-  c.disc(x + 77, 9, 7.4, s.moon);
-  c.disc(x + 80, 7, 6.2, s.sky);
+  c.disc(x + 66, 9, 7.4, s.moon);
+  c.disc(x + 69, 7, 6.2, s.sky);
 }
 function campus(c, x, h, s) {
-  for (let y = 0; y < 12; y++) c.rect(x + 74 - y * 4, 5 + y, 1 + y * 8, 1, y < 2 ? s.metal : s.stone);
-  for (let y = 3; y < 11; y++) c.rect(x + 74 - (y - 3) * 4, 6 + y, 1 + (y - 3) * 8, 1, h.shade);
-  c.disc(x + 74, 13, 3.4, "#fff7e0");
-  c.rect(x + 74, 11, 1, 3, h.board);
-  c.rect(x + 74, 13, 2, 1, h.board);
-  for (const [fx, col] of [[14, "#ff8f7a"], [134, "#ffd23a"]]) {
+  for (let y = 0; y < 12; y++) c.rect(x + 55 - y * 4, 5 + y, 1 + y * 8, 1, y < 2 ? s.metal : s.stone);
+  for (let y = 3; y < 11; y++) c.rect(x + 55 - (y - 3) * 4, 6 + y, 1 + (y - 3) * 8, 1, h.shade);
+  c.disc(x + 55, 13, 3.4, "#fff7e0");
+  c.rect(x + 55, 11, 1, 3, h.board);
+  c.rect(x + 55, 13, 2, 1, h.board);
+  for (const [fx, col] of [[4, "#ff8f7a"], [96, "#ffd23a"]]) {
     c.rect(x + fx, 2, 1, 15, s.metal);
     c.rect(x + fx + 1, 3, 9, 5, col);
     c.rect(x + fx + 8, 4, 2, 3, col);
@@ -150,16 +147,16 @@ function station(c, x, h, s) {
   c.rect(x + 6, 1, 24, 2, h.trim);
   c.rect(x + 12, 7, 12, 7, "#14225a");
   c.rect(x + 17, 7, 2, 7, "#fff1d6");
-  c.rect(x + 68, 13, 14, 4, "#8a93c2");
-  c.rect(x + 71, 7, 8, 6, "#ff5d6c");
-  c.rect(x + 72, 8, 2, 4, "#ffd3d6");
-  c.rect(x + 126, 1, 1, 16, s.metal);
-  c.rect(x + 122, 5, 9, 1, s.metal);
-  c.rect(x + 124, 9, 5, 1, s.metal);
+  c.rect(x + 52, 13, 14, 4, "#8a93c2");
+  c.rect(x + 55, 7, 8, 6, "#ff5d6c");
+  c.rect(x + 56, 8, 2, 4, "#ffd3d6");
+  c.rect(x + 94, 1, 1, 16, s.metal);
+  c.rect(x + 90, 5, 9, 1, s.metal);
+  c.rect(x + 92, 9, 5, 1, s.metal);
 }
 function precinct(c, x, h, s) {
-  for (let i = 0; i < 11; i++) c.rect(x + 5 + i * 13, 12, 8, 5, h.wall);
-  for (let i = 0; i < 11; i++) c.rect(x + 5 + i * 13, 12, 8, 1, h.trim);
+  for (let i = 0; i < 8; i++) c.rect(x + 5 + i * 13, 12, 8, 5, h.wall);
+  for (let i = 0; i < 8; i++) c.rect(x + 5 + i * 13, 12, 8, 1, h.trim);
   // the shield over the door
   const shield = art(`
     GGGGGGGGGGGGG
@@ -173,8 +170,8 @@ function precinct(c, x, h, s) {
     ...GGgggGG...
     .....GGG.....
   `);
-  c.sprite(x + 68, 5, shield, { G: "#b98a26", g: "#ffd86b", N: h.board });
-  for (const lx of [20, 126]) {
+  c.sprite(x + 48, 5, shield, { G: "#b98a26", g: "#ffd86b", N: h.board });
+  for (const lx of [22, 87]) {
     c.rect(x + lx, 8, 1, 4, s.metal);
     c.rect(x + lx - 2, 3, 5, 5, "#5fa8ff");
     c.rect(x + lx - 1, 4, 1, 2, "#dff0ff");
@@ -183,13 +180,13 @@ function precinct(c, x, h, s) {
 function openBook(c, x) {
   // the roof is an open book, face down
   for (let y = 0; y < 15; y++) {
-    const w = Math.round(6 + y * 4.6);
-    c.rect(x + 74 - w, 2 + y, w * 2 + 1, 1, y < 2 ? "#8a3f2e" : "#c4532d");
-    if (y > 3) c.rect(x + 74 - w + 5, 2 + y, w * 2 - 9, 1, y % 3 ? "#fbf4e3" : "#e3d6b8");
+    const w = Math.round(5 + y * 3.3);
+    c.rect(x + 55 - w, 2 + y, w * 2 + 1, 1, y < 2 ? "#8a3f2e" : "#c4532d");
+    if (y > 3) c.rect(x + 55 - w + 5, 2 + y, w * 2 - 9, 1, y % 3 ? "#fbf4e3" : "#e3d6b8");
   }
-  c.rect(x + 73, 2, 3, 15, "#8a3f2e");
-  c.rect(x + 17, 6, 9, 11, "#256356");
-  c.rect(x + 15, 4, 13, 3, "#e9dcc3");
+  c.rect(x + 54, 2, 3, 15, "#8a3f2e");
+  c.rect(x + 10, 6, 9, 11, "#256356");
+  c.rect(x + 8, 4, 13, 3, "#e9dcc3");
 }
 
 // ------------------------------------------------------- on the pavement
@@ -213,7 +210,7 @@ const ROVER = art(`
   ..KKKK..........KKKK........KKKK....
 `);
 function toyshop(p, x) {
-  p.sprite(ROVER, { W: "#f3ead6", w: "#d8c9a8", B: "#4f8fe6", g: "#8a93c2", P: "#4a3f8f", p: "#7d70cf", K: "#2a2140" }, x + 42, GROUND - 17);
+  p.sprite(ROVER, { W: "#f3ead6", w: "#d8c9a8", B: "#4f8fe6", g: "#8a93c2", P: "#4a3f8f", p: "#7d70cf", K: "#2a2140" }, x + 58, GROUND - 17);
   // a kid dressed for the Moon, letter in hand
   p.group(sway(p, "kid", 2), () => {
     const a = p.canvas();
@@ -262,9 +259,9 @@ function students(p, x) {
   });
   // what they are shouting: let's go
   const w = 116;
-  const bx = (x + 40) * K;
-  const by = (GROUND - 40) * K;
-  p.add(`<g transform="translate(${n2(bx - w / 2)} ${by})"><path d="M0 0H${w}V38H${w / 2 + 10}L${w / 2} 52L${w / 2 - 10} 38H0Z" fill="#fffaf0" stroke="#141a3a" stroke-width="4" shape-rendering="crispEdges"/><text class="m" x="${w / 2}" y="28" text-anchor="middle" font-size="24" fill="#141a3a">TARA!</text></g>`);
+  const bx = (x + 92) * K;
+  const by = (GROUND - 27) * K;
+  p.add(`<g transform="translate(${n2(bx - w / 2)} ${by})"><path d="M0 0H${w}V38H0V28L-14 19L0 10Z" fill="#fffaf0" stroke="#141a3a" stroke-width="4" shape-rendering="crispEdges"/><text class="m" x="${w / 2}" y="28" text-anchor="middle" font-size="24" fill="#141a3a">TARA!</text></g>`);
 }
 
 const AMBULANCE = art(`
@@ -291,11 +288,11 @@ const AMBULANCE = art(`
 `);
 function responders(p, x) {
   const paint = { W: "#f7f8ff", G: "#9fd0ff", r: "#e0342b", Y: "#ffe08a", s: "#aab3d8", K: "#10131c", g: "#8a93c2", R: "#ff5d6c", B: "#5fa8ff" };
-  p.flip("siren", 1, () => p.sprite(AMBULANCE, paint, x + 34, GROUND - 20), () => p.sprite(AMBULANCE, { ...paint, R: "#8a2f3a", B: "#d8ebff" }, x + 34, GROUND - 20));
+  p.flip("siren", 1, () => p.sprite(AMBULANCE, paint, x + 56, GROUND - 20), () => p.sprite(AMBULANCE, { ...paint, R: "#8a2f3a", B: "#d8ebff" }, x + 56, GROUND - 20));
   put(p, person({ style: "helmet", shirt: "#ff7a3d", shade: "#fff1d6", skin: "#c98a63" }), x + 1, GROUND - 22);
   p.group(sway(p, "wave", 1.6), () => put(p, person({ hair: "#1b1330", shirt: "#ffc861", shade: "#cb9238" }), x + 17, GROUND - 22));
   // the report that called them out
-  p.group(p.play("pin", 1.8, [[0, at(x + 18, GROUND - 38)], [0.9, at(x + 18, GROUND - 39)], [1.8, at(x + 18, GROUND - 38)]], "transform", "step-end"), () =>
+  p.group(p.play("pin", 1.8, [[0, at(x + 40, GROUND - 24)], [0.9, at(x + 40, GROUND - 25)], [1.8, at(x + 40, GROUND - 24)]], "transform", "step-end"), () =>
     p.sprite(art(`
       ...RRRRR...
       ..RRRRRRR..
@@ -311,7 +308,7 @@ function responders(p, x) {
 
 function officers(p, x) {
   const car = { W: "#f3f4ff", G: "#9fd0ff", N: "#24408f", Y: "#fff1b8", r: "#ff5d6c", K: "#05070f", g: "#8a93c2", s: "#aab3d8", R: "#ff5d6c", B: "#5fa8ff", b: "#3a6cb5" };
-  p.flip("strobe", 1, () => p.sprite(CAR, car, x + 40, GROUND - 17), () => p.sprite(CAR, { ...car, R: "#8a2f3a", r: "#ff5d6c", B: "#d8ebff", b: "#9fd0ff" }, x + 40, GROUND - 17));
+  p.flip("strobe", 1, () => p.sprite(CAR, car, x + 60, GROUND - 17), () => p.sprite(CAR, { ...car, R: "#8a2f3a", r: "#ff5d6c", B: "#d8ebff", b: "#9fd0ff" }, x + 60, GROUND - 17));
   // Officer Kuro keeps watch
   kuro(p, x + 4, GROUND - 31, "#8fa3f5", [{ act: "idle", until: 7 }, { act: "alert", until: 8.5 }, { act: "idle", until: 14 }], "idle");
   p.sprite(CAP, { N: "#2f4fae", n: "#1c3178", Y: "#ffd23a", K: "#05070f", H: "#8a93c2" }, x + 11, GROUND - 32);
@@ -359,5 +356,5 @@ function readers(p, x) {
     l.rect(0, 0, 13, 1, "#5ef2a6");
     p.print(l);
   });
-  p.sprite(KURO_HEAD, KURO, x + 52, GROUND - 48);
+  p.sprite(KURO_HEAD, KURO, x + 52, GROUND - 45);
 }

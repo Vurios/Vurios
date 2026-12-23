@@ -131,7 +131,7 @@ export const missions = [
       { name: "Python", icon: "python" },
       { name: "Cloud Run", icon: "googlecloud" },
     ],
-    scene: "The project is a building on a pixel street: a blue precinct with a gold shield, the crime map in its window, and Kuro the cat in a police cap beside a patrol car.",
+    scene: "The project is a building on a pixel street: a blue precinct with a gold shield, its login page in the window, and Kuro the cat in a police cap beside a patrol car.",
     colour: { night: "#ffd23a", day: "#a87900" },
     cta: "SEE THE PROJECT",
     href: "https://kim-deguzman.vercel.app/#projects",
