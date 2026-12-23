@@ -18,11 +18,12 @@ const { hero } = await import("./art/hero.mjs");
 const { aboutCard } = await import("./art/about.mjs");
 const { servicesCard } = await import("./art/services.mjs");
 const { patchesSVG } = await import("./art/patches.mjs");
-const { missionCard } = await import("./art/missions.mjs");
-const { toolbox } = await import("./art/toolbox.mjs");
+const { missionCard, COLUMN } = await import("./art/missions.mjs");
+const { pad, button, tail, BUTTON } = await import("./art/foot.mjs");
+const { stack } = await import("./art/stack.mjs");
 const { linkButton } = await import("./art/links.mjs");
 const { footer } = await import("./art/footer.mjs");
-const { missions, links } = await import("./lib/content.mjs");
+const { missions, links, contact } = await import("./lib/content.mjs");
 
 const jobs = {
   "hero-night.svg": () => hero("night"),
@@ -32,15 +33,27 @@ const jobs = {
   "services-night.svg": () => servicesCard("night"),
   "services-day.svg": () => servicesCard("day"),
   "patches.svg": () => patchesSVG(),
-  "toolbox-night.svg": () => toolbox("night"),
-  "toolbox-day.svg": () => toolbox("day"),
+  "stack-night.svg": () => stack("night"),
+  "stack-day.svg": () => stack("day"),
   "footer-night.svg": () => footer("night"),
   "footer-day.svg": () => footer("day"),
 };
-missions.forEach((m, i) => {
-  jobs[`mission-${m.slug}-night.svg`] = () => missionCard("night", i);
-  jobs[`mission-${m.slug}-day.svg`] = () => missionCard("day", i);
-});
+// The rows with buttons in them: blank edge, button, tail (see art/foot.mjs).
+const EDGE = 32;
+const WIDE = 300; // the sign-off's button sits under its words
+for (const mode of ["night", "day"]) {
+  missions.forEach((m, i) => {
+    jobs[`mission-${m.slug}-${mode}.svg`] = () => missionCard(mode, i);
+    jobs[`button-${m.slug}-${mode}.svg`] = () => button(mode, m.cta);
+    jobs[`tail-${m.slug}-${mode}.svg`] = () => tail(mode, EDGE + BUTTON, { tools: m.stack, from: COLUMN });
+  });
+  jobs[`edge-${mode}.svg`] = () => pad(mode, EDGE);
+  jobs[`edge-wide-${mode}.svg`] = () => pad(mode, WIDE);
+  jobs[`button-start-${mode}.svg`] = () => button(mode, "START A PROJECT");
+  jobs[`button-email-${mode}.svg`] = () => button(mode, "EMAIL ME");
+  jobs[`tail-start-${mode}.svg`] = () => tail(mode, EDGE + BUTTON, { text: contact.email, from: EDGE + BUTTON + 24 });
+  jobs[`tail-email-${mode}.svg`] = () => tail(mode, WIDE + BUTTON, { text: contact.email, from: WIDE + BUTTON + 24 });
+}
 for (const l of links) {
   jobs[`link-${l.id}-night.svg`] = () => linkButton("night", l.id);
   jobs[`link-${l.id}-day.svg`] = () => linkButton("day", l.id);

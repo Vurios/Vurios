@@ -1,16 +1,16 @@
-// What Kim can build for you, as a game's mission-select screen: four
-// tiles, a cursor that walks across them, and a prompt to start one. The
-// whole picture links to an email.
+// What Kim can build for you: four tiles. The button that starts a project
+// is in the row under it (see foot.mjs).
 import { Pixels, art } from "../lib/pixels.mjs";
 import { svgDoc, fontCSS, esc, n2, measure, wrap } from "../lib/svg.mjs";
-import { anim, stepKeyframes, timedKeyframes, reducedMotion } from "../lib/anim.mjs";
+import { anim, timedKeyframes, reducedMotion } from "../lib/anim.mjs";
 import { THEME, frame, frameDefs } from "../lib/theme.mjs";
-import { services, contact } from "../lib/content.mjs";
+import { services } from "../lib/content.mjs";
+import { FOOT } from "./foot.mjs";
 
 const W = 1000;
-const H = 374;
+const H = 320;
 const TILE = { x: 30, y: 64, w: 226, h: 240, gap: 12 };
-const STEP = 2.4; // seconds the cursor rests on each tile
+const STEP = 2.4; // seconds each icon hops for
 const LOOP = STEP * 4;
 
 const ICONS = {
@@ -99,7 +99,7 @@ export function servicesCard(mode) {
     const icon = ICONS[s.icon];
     const px = new Pixels(icon[0].length, icon.length);
     px.sprite(0, 0, icon, palette);
-    // the icon hops while the cursor is on its tile
+    // the icons take turns to hop
     const hop = [[0, "translateY(0)"]];
     const a = i * STEP;
     for (let k = 0; k < 4; k++) hop.push([n2(a + k * 0.6), "translateY(0)"], [n2(a + k * 0.6 + 0.3), "translateY(-6px)"]);
@@ -114,48 +114,15 @@ export function servicesCard(mode) {
       `<text class="m" x="${x + 18}" y="${y + TILE.h - 16}" font-size="10.5" letter-spacing="1.2" fill="${t.accent}">${esc(s.seen)}</text>`;
   });
 
-  // the cursor: a bright frame and a pointer, walking from tile to tile
-  const moves = [];
-  for (let i = 0; i < 4; i++) moves.push([n2(i * STEP), `translateX(${i * (TILE.w + TILE.gap)}px)`]);
-  moves.push([LOOP, `translateX(${3 * (TILE.w + TILE.gap)}px)`]);
-  css.push(timedKeyframes("cursor", LOOP, moves));
-  const pointer = art(`
-    X......
-    XX.....
-    XXX....
-    XXXX...
-    XXXXX..
-    XXXXXX.
-    XXX....
-    X.XX...
-    ...XX..
-  `);
-  const pp = new Pixels(7, 9);
-  pp.sprite(0, 0, pointer, { X: t.accent });
-  const cursor =
-    `<g style="${anim("cursor", LOOP, { timing: "step-end" })}">` +
-    `<rect x="${TILE.x - 1}" y="${TILE.y - 1}" width="${TILE.w + 2}" height="${TILE.h + 2}" rx="13" fill="none" stroke="${t.accent}" stroke-width="2.5"/>` +
-    `<g shape-rendering="crispEdges">${pp.toSVG(3, { x: TILE.x + TILE.w - 34, y: TILE.y + 14 })}</g>` +
-    `</g>`;
-
-  // the prompt along the bottom
-  css.push(stepKeyframes("blink", 1.2, [[0, 0.7]]));
-  const by = H - 36;
-  const prompt =
-    `<rect x="30" y="${by - 30}" width="${W - 60}" height="1" fill="${t.line}"/>` +
-    `<text class="m" x="30" y="${by}" font-size="13" fill="${t.accent}" style="${anim("blink", 1.2, { timing: "step-end" })}">&gt;</text>` +
-    `<text class="m" x="48" y="${by}" font-size="13" letter-spacing="2" fill="${t.ink}">CLICK TO START A MISSION</text>` +
-    `<text class="m" x="${W - 30}" y="${by}" text-anchor="end" font-size="13" letter-spacing="1.6" fill="${t.accent}">${esc(contact.email.toUpperCase())} ↗</text>`;
-
   return svgDoc({
     width: W,
     height: H,
     title: "What I can build for you",
     desc:
-      services.map((s) => `${s.title}: ${s.line} Seen in ${s.seen.toLowerCase()}.`).join(" ") +
-      ` Click to start a mission: ${contact.email}.`,
+      services.map((s) => `${s.title}: ${s.line} Seen in ${s.seen.toLowerCase()}.`).join(" "),
+    slice: true,
     css: fontCSS(["mono", "sans"]) + css.join("") + reducedMotion,
     defs: frameDefs(t),
-    body: frame(t, W, H, { label: "WHAT I CAN BUILD FOR YOU", meta: "REMOTE-FRIENDLY", seed: 6 }) + tiles + cursor + prompt,
+    body: frame(t, W, H + FOOT, { label: "WHAT I CAN BUILD FOR YOU", meta: "REMOTE-FRIENDLY", plain: true }) + tiles,
   });
 }

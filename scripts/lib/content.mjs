@@ -59,19 +59,21 @@ export const services = [
   },
 ];
 
-/** Where "start a mission" goes. */
+/** Where the "start a project" and "email me" buttons go. */
 export const contact = {
   email: "deguzmanadriankim@gmail.com",
   mailto: "mailto:deguzmanadriankim@gmail.com?subject=New%20project%20for%20Kim",
 };
 
-/** Projects, newest first, as they appear on the portfolio. */
+/**
+ * Projects, newest first, as they appear on the portfolio. The line over the
+ * name is the award if there is one, or else the kind.
+ */
 export const missions = [
   {
     slug: "pieces-of-home",
-    code: "PH",
     name: "Pieces of Home",
-    kind: "3D BROWSER GAME · NASA SPACE APPS 2026",
+    kind: "3D BROWSER GAME",
     line: "A cozy co-op game about the machines people left on the Moon and Mars. Every fact on screen comes from NASA.",
     stack: [
       { name: "Three.js", icon: "threedotjs" },
@@ -80,13 +82,12 @@ export const missions = [
       { name: "Cloudflare", icon: "cloudflare" },
     ],
     scene: "Picture: a laptop on the Moon plays the game while a laser bounces home off the little mirrors, an astronaut waves and Kuro the cat sits by in a helmet.",
-    award: "GRAND CHAMPION · GLOBAL NOMINEE",
-    cta: "PLAY NOW",
+    award: "GRAND CHAMPION · NASA SPACE APPS LEGAZPI 2026",
+    cta: "PLAY THE GAME",
     href: "https://piecesofhome.pages.dev",
   },
   {
     slug: "devtayo",
-    code: "DT",
     name: "DevTayo",
     kind: "COMMUNITY PLATFORM · BICOL UNIVERSITY",
     line: "Verified Bicol University students show their projects and find teammates through skill-based matching. I led the project.",
@@ -102,7 +103,6 @@ export const missions = [
   },
   {
     slug: "saro",
-    code: "SR",
     name: "SARO",
     kind: "CIVIC TECH · LEGAZPI CITY",
     line: "One front door for hazard and emergency reports in Legazpi City, with routing that replaces 20+ municipal hotlines.",
@@ -113,13 +113,12 @@ export const missions = [
       { name: "Leaflet", icon: "leaflet" },
     ],
     scene: "Picture: a flood at night; a red pin drops on a house, a rescue boat crosses the water and the pin turns green, with the dispatch portal and the resident app in front.",
-    award: "3RD PLACE · IBALONG 2026",
-    cta: "READ THE SOURCE",
+    award: "3RD PLACE · IBALONG HACKATHON 2026",
+    cta: "VIEW THE CODE",
     href: "https://github.com/Vurios/SARO",
   },
   {
     slug: "argusph",
-    code: "AR",
     name: "ARGUSPH",
     kind: "PUBLIC SAFETY · PNP POLANGUI",
     line: "Crime and incident reporting for a municipal police station: dashboard, responder app and an interactive crime map.",
@@ -130,13 +129,11 @@ export const missions = [
       { name: "Cloud Run", icon: "googlecloud" },
     ],
     scene: "Picture: the station desk at night, with a radar on the wall, a patrol car passing the window, the crime map on the monitor, the responder app on a phone and Kuro in a police cap.",
-    cta: "SEE THE CASE",
+    cta: "SEE THE PROJECT",
     href: "https://kim-deguzman.vercel.app/#projects",
   },
   {
     slug: "library",
-    code: "LB",
-    short: "Book Collection",
     name: "AI Book Collection System",
     kind: "CAPSTONE · BICOL UNIVERSITY POLANGUI",
     line: "Scan a book cover and the catalog fills itself in; ask the collection questions in plain language.",
@@ -147,7 +144,7 @@ export const missions = [
       { name: "Gemini Vision", icon: "googlegemini" },
     ],
     scene: "Picture: a reading room at night, where a book rises, is scanned by a green light and flies to its place on the shelf while Kuro sleeps on a pile of books.",
-    cta: "SEE THE CASE",
+    cta: "SEE THE PROJECT",
     href: "https://kim-deguzman.vercel.app/#projects",
   },
 ];
@@ -160,21 +157,15 @@ export const patches = [
   { top: "PRESIDENT'S & DEAN'S", banner: "LISTER", bottom: "SINCE A.Y. 2023", icon: "star" },
 ];
 
-/**
- * The parts cabinet: every tool on the portfolio's skills list, one drawer
- * each, nine to a row. `on` says which projects really use it (checked
- * against their code); leave it out for tools from coursework, trainings
- * and internships.
- */
-export const toolbox = [
+/** The tech stack, eight tools to a shelf, the most used first. */
+export const shelves = [
   {
-    title: "LANGUAGES",
+    title: ["LANGUAGES"],
     tools: [
-      { name: "TypeScript", icon: "typescript", on: ["PH", "DT", "SR", "AR"] },
-      { name: "JavaScript", icon: "javascript", on: ["SR", "AR", "LB"] },
-      { name: "Python", icon: "python", on: ["SR", "AR"] },
-      { name: "PHP", icon: "php", on: ["LB"] },
-      { name: "HTML/CSS", icon: "html5", on: ["PH", "DT", "SR", "AR", "LB"] },
+      { name: "TypeScript", icon: "typescript" },
+      { name: "JavaScript", icon: "javascript" },
+      { name: "Python", icon: "python" },
+      { name: "PHP", icon: "php" },
       { name: "Java", icon: "java" },
       { name: "Kotlin", icon: "kotlin" },
       { name: "C#", icon: "dotnet" },
@@ -182,44 +173,42 @@ export const toolbox = [
     ],
   },
   {
-    title: "FRAMEWORKS & LIBRARIES",
+    title: ["WEB", "& MOBILE"],
     tools: [
-      { name: "React", icon: "react", on: ["DT", "SR"] },
-      { name: "React Native", icon: "react", on: ["SR", "AR"] },
-      { name: "Svelte", icon: "svelte", on: ["PH"] },
-      { name: "Three.js", icon: "threedotjs", on: ["PH"] },
-      { name: "Leaflet", icon: "leaflet", on: ["SR", "AR"] },
+      { name: "React", icon: "react" },
+      { name: "React Native", icon: "react" },
+      { name: "Svelte", icon: "svelte" },
       { name: "Next.js", icon: "nextdotjs" },
-      { name: "Node.js", icon: "nodedotjs" },
-      { name: "Flutter/Dart", icon: "flutter" },
-      { name: "Bootstrap", icon: "bootstrap" },
+      { name: "Flutter", icon: "flutter" },
+      { name: "Three.js", icon: "threedotjs" },
+      { name: "Leaflet", icon: "leaflet" },
+      { name: "HTML/CSS", icon: "html5" },
     ],
   },
   {
-    title: "DATA & CLOUD",
+    title: ["BACKEND", "& CLOUD"],
     tools: [
-      { name: "Supabase", icon: "supabase", on: ["DT", "SR"] },
-      { name: "PostgreSQL", icon: "postgresql", on: ["DT", "SR"] },
-      { name: "Firebase", icon: "firebase", on: ["AR", "LB"] },
-      { name: "Cloudflare", icon: "cloudflare", on: ["PH", "DT"] },
-      { name: "Vercel", icon: "vercel", on: ["SR", "AR", "LB"] },
-      { name: "Google Cloud", icon: "googlecloud", on: ["AR"] },
+      { name: "Supabase", icon: "supabase" },
+      { name: "PostgreSQL", icon: "postgresql" },
+      { name: "Firebase", icon: "firebase" },
       { name: "MySQL", icon: "mysql" },
-      { name: "XAMPP", icon: "xampp" },
+      { name: "Node.js", icon: "nodedotjs" },
+      { name: "Google Cloud", icon: "googlecloud" },
+      { name: "Vercel", icon: "vercel" },
+      { name: "Cloudflare", icon: "cloudflare" },
     ],
   },
   {
-    title: "TOOLS & AI",
+    title: ["TOOLS", "& AI"],
     tools: [
-      { name: "GitHub", icon: "github", on: ["PH", "DT", "SR", "AR"] },
-      { name: "Vite", icon: "vite", on: ["PH", "DT", "SR"] },
-      { name: "Gemini", icon: "googlegemini", on: ["SR", "AR", "LB"] },
-      { name: "Claude", icon: "claude" },
-      { name: "ChatGPT", icon: "chatgpt" },
-      { name: "Antigravity", icon: "antigravity" },
+      { name: "GitHub", icon: "github" },
       { name: "Figma", icon: "figma" },
       { name: "Canva", icon: "canva" },
       { name: "WordPress", icon: "wordpress" },
+      { name: "Claude", icon: "claude" },
+      { name: "Gemini", icon: "googlegemini" },
+      { name: "ChatGPT", icon: "chatgpt" },
+      { name: "Antigravity", icon: "antigravity" },
     ],
   },
 ];

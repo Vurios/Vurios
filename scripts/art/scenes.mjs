@@ -7,7 +7,10 @@
 //   ARGUSPH         the station's desk: radar, radio, a patrol car outside
 //   Library         a reading room where books scan and shelve themselves
 //
-// Coordinates are canvas pixels (260 x 154), two SVG units each.
+// Every device stands in the middle of a wide stage and nothing passes in
+// front of its screen; the story happens to the left and right of it.
+//
+// Coordinates are canvas pixels (400 x 150), 2.5 SVG units each.
 import { Pixels, art } from "../lib/pixels.mjs";
 import { rng, n2 } from "../lib/svg.mjs";
 import { anim } from "../lib/anim.mjs";
@@ -56,12 +59,12 @@ function moon() {
   const s = new Scene(2);
   const r = rng(5);
   s.add(bands("a", [[0, "#04050e"], [26, "#070a1d"], [54, "#0b1031"], [82, "#121743"], [102, "#1b2057"]], 122));
-  starfield(s, 41, 210, 106, ["#3a4278", "#6b75b8", "#aab3f0", "#f3f4ff", "#ffe3a8"]);
+  starfield(s, 41, 230, 106, ["#3a4278", "#6b75b8", "#aab3f0", "#f3f4ff", "#ffe3a8"]);
 
   // Earth, turning: a strip of map slides behind a round window
-  const E = { x: 27, y: 33, r: 19 };
-  s.add(light("earthglow", E.x, E.y, 36, "#5aa8ff", 0.5));
-  const span = 76;
+  const E = { x: 56, y: 39, r: 25 };
+  s.add(light("earthglow", E.x, E.y, 38, "#5aa8ff", 0.4));
+  const span = 100;
   const map = new Pixels(span + E.r * 2 + 1, E.r * 2 + 1);
   const wave = (x, y) => {
     const a = ((x % span) / span) * Math.PI * 2;
@@ -71,7 +74,7 @@ function moon() {
     for (let x = 0; x < map.w; x++) {
       const land = wave(x, y);
       const cloud = wave(x * 2 + 19, y * 1.9 + 7);
-      const pole = Math.abs(y - E.r) > 16;
+      const pole = Math.abs(y - E.r) > E.r - 3;
       map.set(x, y, pole || cloud > 1.55 ? "#f2f7ff" : land > 0.75 ? (land > 1.5 ? "#c9b57a" : "#58b368") : land > 0.5 ? "#4fb0e8" : "#2a74d8");
     }
   const shade = stage();
@@ -91,12 +94,12 @@ function moon() {
   const comet = new Pixels(16, 6);
   for (let i = 0; i < 14; i++) comet.set(i, Math.round(5 - i * 0.36), i > 11 ? "#ffffff" : i > 7 ? "#aab3f0" : "#4a5391");
   s.add(
-    `<g ${s.play("cometgo", 13, [[0, at(180, 14)], [1.2, at(262, -14)], [13, at(262, -14)]])}><g shape-rendering="crispEdges">${comet.toSVG(K)}</g></g>`,
+    `<g ${s.play("cometgo", 13, [[0, at(300, 44)], [1.4, at(404, -6)], [13, at(404, -6)]])}><g shape-rendering="crispEdges">${comet.toSVG(K)}</g></g>`,
   );
 
   // the ground: a curved horizon, lit from the right, pocked with craters
   const g = stage();
-  const top = (x) => 109 + ((x - 150) / 150) ** 2 * 7 + Math.sin(x * 0.19) * 0.7 + Math.sin(x * 0.07 + 2) * 1.2;
+  const top = (x) => 109 + ((x - 200) / 200) ** 2 * 7 + Math.sin(x * 0.19) * 0.7 + Math.sin(x * 0.07 + 2) * 1.2;
   const tone = ["#d9ddf2", "#aeb5d6", "#959dc3", "#7f87b0", "#6a719b", "#575e88"];
   const cut = [0, 1.2, 7, 17, 28, 38];
   for (let x = 0; x < SW; x++)
@@ -114,7 +117,7 @@ function moon() {
         else if (d <= 1.55 && y > 0) g.set(cx + x, cy + y, "#c3c9e6");
       }
   };
-  [[14, 142, 9, 3], [74, 147, 13, 4], [150, 140, 7, 2], [196, 149, 15, 4], [247, 139, 8, 3], [226, 119, 6, 2], [54, 122, 5, 2], [118, 134, 4, 1]].forEach((c) => crater(...c));
+  [[18, 134, 10, 3], [66, 142, 13, 4], [168, 138, 8, 2], [246, 143, 15, 4], [312, 137, 7, 2], [368, 140, 13, 4], [296, 120, 5, 2], [384, 120, 6, 2], [96, 124, 5, 2]].forEach((c) => crater(...c));
   for (let i = 0; i < 70; i++) g.set(r() * SW, 118 + r() * 36, r() < 0.5 ? "#4d547e" : "#b9c0e0");
 
   // a rover crossing the horizon, behind everything
@@ -133,14 +136,14 @@ function moon() {
     .DDD..DDD...DDD..DDD..
   `);
   s.add(
-    `<g ${s.play("rove", 40, [[0, at(262, 101)], [20, at(-26, 104)], [40, at(-26, 104)]])}>` +
+    `<g ${s.play("rove", 40, [[0, at(404, 102)], [26, at(-26, 104)], [40, at(-26, 104)]])}>` +
       sprite(rover, { W: "#eceefb", B: "#4fb0e8", P: "#3f5cc0", p: "#6f8cf0", G: "#d9ddf2", g: "#aeb5d6", O: "#ff7a3d", a: "#7f87b0", D: "#2a3058", d: "#8a93c2" }) +
       `</g>`,
   );
   s.add(print(g));
 
   // the little mirrors on their tilted stand, and the laser they send home
-  const M = { x: 5, y: 112 };
+  const M = { x: 30, y: 111 };
   const beam = [stage(), stage(), stage()];
   const from = [M.x + 11, M.y - 1];
   const to = [E.x + 3, E.y + 14];
@@ -151,7 +154,7 @@ function moon() {
     beam[Math.floor(i / 3) % 3].set(x, y, "#7dffc0");
   }
   beam.forEach((p, i) => s.add(`<g opacity=".9">${print(p, during(s, `beam${i}`, 0.6, [[0.2 * i, 0.2 * i + 0.24]]))}</g>`));
-  s.add(light("spot", to[0], to[1], 7, "#7dffc0", 0.9, s.play("spotp", 1.2, [[0, 0.5], [0.6, 1], [1.2, 0.5]], "opacity")));
+  s.add(light("spot", to[0], to[1], 6, "#7dffc0", 0.8, s.play("spotp", 1.2, [[0, 0.5], [0.6, 1], [1.2, 0.5]], "opacity")));
   const mirrors = art(`
     ......WWWWWWWWWWWWWWWW
     .....WbLbLbLbLbLbLbLbW
@@ -167,12 +170,12 @@ function moon() {
   `);
   s.add(sprite(mirrors, { W: "#f3f4ff", b: "#3f5cc0", L: "#a9d4ff", g: "#8a93c2", G: "#c3c9e6" }, M.x, M.y));
 
-  s.add(light("moonscreen", 134, 118, 74, "#ffb98a", 0.42));
-  s.add(laptop("p", ["pieces-of-home-1", "pieces-of-home-2", "pieces-of-home-3"], { x: 58, y: 17, w: 152, h: 95 }));
+  s.add(light("moonscreen", 200, 120, 80, "#ffb98a", 0.3));
+  s.add(laptop("p", ["pieces-of-home-1", "pieces-of-home-2", "pieces-of-home-3"], { x: 116, y: 7, w: 168, h: 105 }));
 
   // the astronaut, waving
   const a = stage();
-  const A = { x: 230, y: 89 };
+  const A = { x: 322, y: 89 };
   a.rect(A.x + 1, A.y + 15, 18, 11, "#7f87b0");
   a.rect(A.x + 2, A.y + 15, 16, 1, "#aeb5d6");
   a.rect(A.x + 5, A.y + 16, 11, 13, "#eef0fd");
@@ -212,15 +215,15 @@ function moon() {
   s.add(print(shadow) + `<g ${bob}>${print(armA, during(s, "wa", 0.8, [[0, 0.4]]))}${print(armB, during(s, "wb", 0.8, [[0.4, 0.8]]))}${print(a)}</g>`);
 
   // Kuro, in a helmet of his own
-  const KX = 37;
-  const KY = 121;
+  const KX = 72;
+  const KY = 117;
   const ks = stage();
   ks.rect(KX + 3, KY + 26, 27, 2, "#4d547e");
   s.add(print(ks));
   kuro(s, { x: KX, y: KY, rim: "#7d88d8", period: 16, rest: "idle", script: [{ act: "idle", until: 6 }, { act: "alert", until: 8 }, { act: "idle", until: 12.5 }, { act: "tired", until: 14 }, { act: "idle", until: 16 }] });
   s.add(
-    `<g fill="none" stroke-width="2"><circle cx="${(KX + 16) * K}" cy="${(KY + 7.4) * K}" r="25" fill="#9fd0ff" fill-opacity=".14" stroke="#dbe6ff" stroke-opacity=".85"/></g>` +
-      `<g fill="#fff" shape-rendering="crispEdges"><rect x="${(KX + 7) * K}" y="${(KY + 1) * K}" width="2" height="8"/><rect x="${(KX + 8) * K}" y="${KY * K - 2}" width="6" height="2"/><rect x="${(KX + 9) * K}" y="${(KY + 18) * K}" width="28" height="4" fill="#ff7a3d"/></g>`,
+    `<g fill="none" stroke-width="2"><circle cx="${(KX + 16) * K}" cy="${(KY + 7.4) * K}" r="31" fill="#9fd0ff" fill-opacity=".14" stroke="#dbe6ff" stroke-opacity=".85"/></g>` +
+      `<g fill="#fff" shape-rendering="crispEdges"><rect x="${(KX + 7) * K}" y="${(KY + 1) * K}" width="${K}" height="${4 * K}"/><rect x="${(KX + 8) * K}" y="${(KY - 1) * K}" width="${3 * K}" height="${K}"/><rect x="${(KX + 9) * K}" y="${(KY + 18) * K}" width="${14 * K}" height="${2 * K}" fill="#ff7a3d"/></g>`,
   );
   return s;
 }
@@ -248,22 +251,24 @@ function campus() {
         if (lit) b.rect(wx, wy, 5, 1, "#ffe9b0");
       }
   };
-  hall(-6, 66, 48, "#3b2458", "#2a1845", 3);
-  hall(220, 60, 50, "#3b2458", "#2a1845", 8);
+  hall(14, 62, 66, "#3b2458", "#2a1845", 3);
+  hall(320, 56, 66, "#3b2458", "#2a1845", 8);
   const tree = (x, y, r2) => {
     b.rect(x - 1, y, 3, 124 - y, "#241338");
     for (const [dx, dy, r3] of [[0, 0, r2], [-r2 * 0.7, 3, r2 * 0.7], [r2 * 0.7, 3, r2 * 0.7]]) b.disc(x + dx, y + dy, r3, "#2b1a45");
     b.disc(x + 1, y - 2, r2 * 0.55, "#3c2459");
   };
-  tree(46, 98, 8);
-  tree(214, 96, 9);
+  tree(94, 98, 9);
+  tree(306, 97, 10);
+  tree(2, 100, 9);
+  tree(398, 99, 9);
   s.add(print(b));
 
   // the lawn
   const g = stage();
   const r = rng(77);
   for (let y = 118; y < SH; y++) g.rect(0, y, SW, 1, y < 122 ? "#33496b" : y < 130 ? "#2a3f63" : y < 141 ? "#223558" : "#1a2a4b");
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 240; i++) {
     const x = Math.floor(r() * SW);
     const y = 119 + Math.floor(r() * 34);
     g.rect(x, y, 1, 2, r() < 0.5 ? "#40598a" : "#16233f");
@@ -271,7 +276,7 @@ function campus() {
   s.add(print(g));
 
   // the screen, on two poles with guy ropes
-  const win = { x: 54, y: 14, w: 152, h: 95 };
+  const win = { x: 118, y: 9, w: 164, h: 102 };
   const p = stage();
   for (const [x, dir] of [[win.x - 5, -1], [win.x + win.w + 3, 1]]) {
     p.rect(x, win.y - 8, 2, 122 - win.y, "#e9d9ff");
@@ -280,7 +285,7 @@ function campus() {
   }
   p.rect(win.x - 3, win.y - 3, win.w + 6, win.h + 6, "#0d0b22");
   p.rect(win.x - 2, win.y - 4, win.w + 4, 1, "#e9d9ff");
-  s.add(light("halo", 130, 64, 118, "#cfd6ff", 0.34));
+  s.add(light("halo", 200, 64, 130, "#cfd6ff", 0.22));
   s.add(print(p));
   const show = laptop("d", ["devtayo-1", "devtayo-2", "devtayo-3"], win);
   // only the picture: this one is thrown on a sheet, not a laptop
@@ -296,24 +301,24 @@ function campus() {
       const t = (x - x0) / (x1 - x0);
       const y = y0 + (y1 - y0) * t + sag * 4 * t * (1 - t);
       wire.set(x, y, "#0d0b22");
-      if ((x - x0) % 10 === 5) {
+      if ((x - x0) % 16 === 8) {
         const c = ["#ffd98a", "#ff8f7a", "#8fe0ff"][n % 3];
         bulbs[n % 3].rect(x, y + 1, 2, 2, c);
         bulbs[n % 3].set(x, y + 1, "#ffffff");
-        s.add(light(`fl${n}`, x + 1, y + 2, 6, c, 0.6));
+        s.add(light(`fl${n}`, x + 1, y + 2, 6, c, 0.4));
         n++;
       }
     }
   };
-  swag(0, 34, 49, 7, 9);
-  swag(210, 7, 259, 30, 9);
+  swag(0, 30, 113, 3, 11);
+  swag(286, 3, 399, 28, 11);
   s.add(print(wire));
   bulbs.forEach((q, i) => s.add(print(q, s.play(`bulb${i}`, 2.4, [[0, i === 0 ? 0.45 : 1], [0.8, i === 1 ? 0.45 : 1], [1.6, i === 2 ? 0.45 : 1], [2.4, i === 0 ? 0.45 : 1]], "opacity"))));
 
   // the projector's throw
-  s.defs += `<linearGradient id="throw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".34"/><stop offset="1" stop-color="#dfe6ff" stop-opacity=".02"/></linearGradient>`;
+  s.defs += `<linearGradient id="throw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".26"/><stop offset="1" stop-color="#dfe6ff" stop-opacity=".02"/></linearGradient>`;
   s.add(
-    `<path d="M${127 * K} ${137 * K}L${win.x * K} ${(win.y + win.h) * K}H${(win.x + win.w) * K}L${133 * K} ${137 * K}z" fill="url(#throw)" ${s.play("flick", 1.7, [[0, 1], [0.5, 0.8], [0.7, 1], [1.2, 0.86], [1.7, 1]], "opacity")}/>`,
+    `<path d="M${197 * K} ${133 * K}L${win.x * K} ${(win.y + win.h) * K}H${(win.x + win.w) * K}L${203 * K} ${133 * K}z" fill="url(#throw)" ${s.play("flick", 1.7, [[0, 1], [0.5, 0.8], [0.7, 1], [1.2, 0.86], [1.7, 1]], "opacity")}/>`,
   );
 
   // the audience, from behind
@@ -340,14 +345,18 @@ function campus() {
     return q;
   };
   const crowd = [
-    [4, 127, "#1b1330", "#4f8fe6", "#3a6cb5", "cap"],
-    [25, 131, "#3a2233", "#ff8f7a", "#c9634f", "long"],
-    [49, 128, "#120d22", "#5ec48f", "#3f9169", "headset"],
-    [71, 132, "#4a2a22", "#ffc861", "#cb9238", "bun"],
-    [94, 129, "#1b1330", "#a78cf0", "#7a63bd", "short"],
-    [147, 129, "#2a1a2c", "#ff6f91", "#c24a69", "tail"],
-    [170, 132, "#120d22", "#62c6e8", "#3f94b3", "short"],
-    [192, 128, "#3a2233", "#f3f4ff", "#b9c0e0", "long"],
+    [22, 126, "#2a1a2c", "#62c6e8", "#3f94b3", "tail"],
+    [47, 124, "#120d22", "#ff8f7a", "#c9634f", "short"],
+    [74, 123, "#1b1330", "#4f8fe6", "#3a6cb5", "cap"],
+    [95, 127, "#3a2233", "#ff8f7a", "#c9634f", "long"],
+    [119, 124, "#120d22", "#5ec48f", "#3f9169", "headset"],
+    [141, 128, "#4a2a22", "#ffc861", "#cb9238", "bun"],
+    [164, 125, "#1b1330", "#a78cf0", "#7a63bd", "short"],
+    [217, 125, "#2a1a2c", "#ff6f91", "#c24a69", "tail"],
+    [240, 128, "#120d22", "#62c6e8", "#3f94b3", "short"],
+    [262, 124, "#3a2233", "#f3f4ff", "#b9c0e0", "long"],
+    [287, 127, "#1b1330", "#5ec48f", "#3f9169", "cap"],
+    [311, 124, "#4a2a22", "#a78cf0", "#7a63bd", "bun"],
   ];
   crowd.forEach(([x, y, hair, shirt, shade, style], i) => {
     const q = person(hair, shirt, shade, style);
@@ -357,17 +366,17 @@ function campus() {
   });
   // one of them cannot sit still
   const armUp = stage();
-  armUp.rect(110, 128, 3, 12, "#a78cf0");
-  armUp.rect(110, 125, 3, 3, "#c98a63");
+  armUp.rect(180, 124, 3, 12, "#a78cf0");
+  armUp.rect(180, 121, 3, 3, "#c98a63");
   s.add(print(armUp, during(s, "hand", LOOP, [[1.6, 5.2]])));
 
   // the projector
   const pj = stage();
-  pj.rect(121, 137, 18, 8, "#2b2f55");
-  pj.rect(121, 137, 18, 1, "#8a93c2");
-  pj.rect(127, 135, 6, 3, "#dfe6ff");
-  pj.rect(123, 141, 2, 1, "#5ef2a6");
-  pj.rect(129, 145, 2, 9, "#1a1d3a");
+  pj.rect(191, 133, 18, 8, "#2b2f55");
+  pj.rect(191, 133, 18, 1, "#8a93c2");
+  pj.rect(197, 131, 6, 3, "#dfe6ff");
+  pj.rect(193, 137, 2, 1, "#5ef2a6");
+  pj.rect(199, 141, 2, 9, "#1a1d3a");
   s.add(print(pj));
 
   // someone raises a hand, someone across the lawn answers, and they match
@@ -403,10 +412,10 @@ function campus() {
     s.play(name, LOOP, [[0, "scale(0)"], [a, "scale(0)"], [a + 0.18, "scale(1.15)"], [a + 0.32, "scale(1)"], [z, "scale(1)"], [z + 0.18, "scale(0)"], [LOOP, "scale(0)"]]);
   const say = (name, q, x, y, a, z) =>
     s.add(`<g transform="translate(${(x + 9) * K} ${(y + 14) * K})"><g ${pop(name, a, z)}><g transform="translate(${-9 * K} ${-14 * K})" shape-rendering="crispEdges">${q.toSVG(K)}</g></g></g>`);
-  say("sayA", bubble(code, "#2f7fe8", 8), 95, 111, 1.8, 9.6);
-  say("sayB", bubble(pen, "#e8364e", 4), 147, 111, 3.4, 9.6);
+  say("sayA", bubble(code, "#2f7fe8", 8), 165, 112, 1.8, 9.6);
+  say("sayB", bubble(pen, "#e8364e", 4), 217, 112, 3.4, 9.6);
   const link = stage();
-  for (let x = 115; x < 147; x += 3) link.rect(x, 117, 2, 1, "#ffd98a");
+  for (let x = 186; x < 216; x += 3) link.rect(x, 118, 2, 1, "#ffd98a");
   s.add(print(link, during(s, "linked", LOOP, [[4.6, 9.6]])));
   const heart = art(`
     .XX.XX.
@@ -417,11 +426,11 @@ function campus() {
     ...X...
   `);
   s.add(
-    `<g transform="translate(${127.5 * K} ${108 * K})"><g ${pop("match", 4.8, 9.6)}><g transform="translate(-7 -6)">${sprite(heart, { X: "#ff5d6c" })}</g></g></g>`,
+    `<g transform="translate(${200.5 * K} ${118.5 * K})"><g ${pop("match", 4.8, 9.6)}><g transform="translate(${-3.5 * K} ${-3 * K})">${sprite(heart, { X: "#ff5d6c" })}</g></g></g>`,
   );
 
   // Kuro got here early
-  kuro(s, { x: 222, y: 121, rim: "#8d6fc4", period: LOOP, rest: "idle", script: [{ act: "idle", until: 5 }, { act: "scratch", until: 7 }, { act: "idle", until: 10 }, { act: "tired", until: 11 }, { act: "idle", until: LOOP }] });
+  kuro(s, { x: 350, y: 119, rim: "#8d6fc4", period: LOOP, rest: "idle", script: [{ act: "idle", until: 5 }, { act: "scratch", until: 7 }, { act: "idle", until: 10 }, { act: "tired", until: 11 }, { act: "idle", until: LOOP }] });
   return s;
 }
 
@@ -435,7 +444,7 @@ function storm() {
   const flash = [[3.0, 3.12], [3.24, 3.5], [12.0, 12.1], [12.2, 12.42]];
   s.add(`<g ${during(s, "sheet", LOOP, flash)}><rect width="${SW * K}" height="${122 * K}" fill="#9fc4ff" opacity=".3"/></g>`);
   const bolt = stage();
-  let bx = 226;
+  let bx = 336;
   const zig = rng(9);
   for (let y = 12; y < 78; y++) {
     bx += zig() < 0.5 ? -1 : zig() < 0.35 ? 1.6 : 0;
@@ -473,13 +482,13 @@ function storm() {
     block(x, 48 + Math.floor(w() * 26), bw, "#1b2e49", "#28405f", 0.16);
     x += bw + 1;
   }
-  [[-3, 72, 19], [17, 60, 20], [196, 58, 21], [218, 74, 18], [237, 54, 26]].forEach(([x, y, bw]) => block(x, y, bw, "#122036", "#35527a", 0.42));
+  [[-3, 72, 19], [17, 60, 20], [62, 68, 22], [86, 52, 20], [294, 60, 21], [317, 74, 18], [337, 54, 26], [366, 68, 18], [386, 46, 20]].forEach(([x, y, bw]) => block(x, y, bw, "#122036", "#35527a", 0.42));
   city.rect(26, 50, 1, 10, "#35527a");
-  city.rect(248, 42, 1, 12, "#35527a");
+  city.rect(350, 42, 1, 12, "#35527a");
   s.add(print(city));
   const aerial = stage();
   aerial.set(26, 49, "#ff5d6c");
-  aerial.set(248, 41, "#ff5d6c");
+  aerial.set(350, 41, "#ff5d6c");
   s.add(print(aerial, during(s, "aerial", 2, [[0, 1]])));
 
   // the flood, with the windows broken up in it
@@ -489,7 +498,7 @@ function storm() {
   [0, 1].forEach((k) => {
     const q = new Pixels(SW + 24, 26);
     const wr = rng(100 + k);
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 80; i++) {
       const y = 2 + Math.floor(wr() * 22);
       const x = Math.floor(wr() * SW);
       q.rect(x, y, 3 + Math.floor(wr() * 7), 1, wr() < 0.25 ? "#ffcf7a" : k ? "#6fa3bf" : "#3f7391");
@@ -499,7 +508,7 @@ function storm() {
 
   // a house with water at the windows and someone on the roof
   const house = stage();
-  const H = { x: 3, y: 91 };
+  const H = { x: 24, y: 91 };
   for (let k = 0; k < 10; k++) house.rect(H.x + 10 - k, H.y + k, 9 + k * 2, 1, k === 0 ? "#ff9c7a" : k % 3 ? "#b34a3a" : "#8f3a30");
   house.rect(H.x + 3, H.y + 10, 23, 12, "#d9c6a4");
   house.rect(H.x + 3, H.y + 10, 23, 1, "#9c8763");
@@ -532,7 +541,7 @@ function storm() {
   };
   const bang = [".......", "...X...", "...X...", "...X...", "...X...", ".......", "...X..."];
   const tick = [".......", "......X", ".....XX", "X...XX.", "XX.XX..", ".XXX...", "..X...."];
-  const drop = s.play("pin", LOOP, [[0, at(12, -20)], [0.8, at(12, -20)], [1.2, at(12, 59)], [1.32, at(12, 55)], [1.45, at(12, 59)], [8.8, at(12, 59)], [9.0, at(12, 55)], [9.2, at(12, 59)], [16.6, at(12, 59)], [17, at(12, -20)], [LOOP, at(12, -20)]]);
+  const drop = s.play("pin", LOOP, [[0, at(33, -20)], [0.8, at(33, -20)], [1.2, at(33, 59)], [1.32, at(33, 55)], [1.45, at(33, 59)], [8.8, at(33, 59)], [9.0, at(33, 55)], [9.2, at(33, 59)], [16.6, at(33, 59)], [17, at(33, -20)], [LOOP, at(33, -20)]]);
   s.add(
     `<g ${drop}><g ${during(s, "pinred", LOOP, [[0, 9]])}><g shape-rendering="crispEdges">${pin("#ff4d5e", "#a81f35", bang).toSVG(K)}</g></g>` +
       `<g ${during(s, "pingreen", LOOP, [[9, LOOP]])}><g shape-rendering="crispEdges">${pin("#3fcf8e", "#1b7a52", tick).toSVG(K)}</g></g></g>`,
@@ -556,13 +565,13 @@ function storm() {
     ...dddddddddddddddddddddddd...
   `);
   const boatC = { Y: "#fff1b8", P: "#8a93c2", R: "#ffffff", K: "#2a1a2c", F: "#e3a77c", O: "#ff7a3d", o: "#e0591f", w: "#fff1d6", d: "#143049" };
-  const go = s.play("boat", LOOP, [[0, at(262, 100)], [2.4, at(262, 100)], [9, at(16, 104)], [11.4, at(16, 104)], [17.4, at(268, 100)], [LOOP, at(268, 100)]], "transform", "ease-in-out");
-  s.defs += `<linearGradient id="search" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1b8" stop-opacity=".6"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></linearGradient>`;
+  const go = s.play("boat", LOOP, [[0, at(404, 100)], [2.2, at(404, 100)], [9, at(60, 103)], [11.4, at(60, 103)], [17.4, at(408, 100)], [LOOP, at(408, 100)]], "transform", "ease-in-out");
+  s.defs += `<linearGradient id="search" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff1b8" stop-opacity=".45"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></linearGradient>`;
   s.add(
     `<g ${go}><g ${s.play("sway", 1.4, [[0, "translateY(0)"], [0.7, "translateY(2px)"], [1.4, "translateY(0)"]], "transform", "step-end")}>` +
-      `<path d="M20 2L-60 -14V34L20 6z" fill="url(#search)"/>` +
+      `<path d="M25 2L-70 -14V40L25 8z" fill="url(#search)"/>` +
       sprite(boat, boatC) +
-      `<g fill="#a9d6ea" shape-rendering="crispEdges"><rect x="-8" y="26" width="10" height="2"/><rect x="56" y="26" width="14" height="2"/></g></g></g>`,
+      `<g fill="#a9d6ea" shape-rendering="crispEdges"><rect x="-10" y="32" width="12" height="2.5"/><rect x="70" y="32" width="17" height="2.5"/></g></g></g>`,
   );
 
   // rain, two depths
@@ -588,12 +597,12 @@ function storm() {
   const lr = rng(8);
   for (let i = 0; i < 46; i++) ledge.rect(lr() * SW, 133 + lr() * 20, 3 + lr() * 9, 1, lr() < 0.4 ? "#31466a" : "#0e1626");
   s.add(print(ledge));
-  s.add(light("wet", 118, 138, 78, "#7fb2ff", 0.36));
-  s.add(laptop("s", ["saro-1", "saro-2"], { x: 52, y: 30, w: 144, h: 90 }));
-  s.add(phone("sp", "saro-phone", { x: 178, y: 44, w: 41, h: 91 }));
+  s.add(light("wet", 200, 138, 84, "#7fb2ff", 0.24));
+  s.add(laptop("s", ["saro-1", "saro-2"], { x: 106, y: 17, w: 160, h: 100 }));
+  s.add(phone("sp", "saro-phone", { x: 252, y: 36, w: 45, h: 100 }));
   // the phone buzzes as the report goes in
   s.add(
-    `<g fill="none" stroke="#ff5d6c" stroke-width="4" ${during(s, "buzz", LOOP, [[0.3, 0.5], [0.7, 0.9], [1.1, 1.3]])}><path d="M${226 * K} ${52 * K}q10 12 0 24M${232 * K} ${48 * K}q16 20 0 40"/></g>`,
+    `<g fill="none" stroke="#ff5d6c" stroke-width="4" ${during(s, "buzz", LOOP, [[0.3, 0.5], [0.7, 0.9], [1.1, 1.3]])}><path d="M${303 * K} ${46 * K}q12 15 0 30M${309 * K} ${42 * K}q20 25 0 50"/></g>`,
   );
   // splashes on the ledge
   [0, 1].forEach((k) => {
@@ -610,9 +619,11 @@ function storm() {
   });
 
   // Kuro keeps dry
-  const U = { x: 226, y: 122 };
+  const U = { x: 336, y: 119 };
   kuro(s, { x: U.x, y: U.y, rim: "#5f86b8", period: LOOP, rest: "idle", script: [{ act: "idle", until: 3 }, { act: "alert", until: 5 }, { act: "idle", until: 12 }, { act: "alert", until: 13.4 }, { act: "idle", until: LOOP }] });
-  s.add(rain("rainf", 160, 160, 13, 3, "#cfe6ff", 0.5, 1.1, 21));
+  // the nearer rain keeps clear of the screens
+  s.defs += `<clipPath id="dry"><rect width="${98 * K}" height="${SH * K}"/><rect x="${304 * K}" width="${96 * K}" height="${SH * K}"/></clipPath>`;
+  s.add(`<g clip-path="url(#dry)">${rain("rainf", 160, 160, 12, 3, "#cfe6ff", 0.45, 1.1, 21)}</g>`);
   const um = stage();
   const cx = U.x + 16;
   for (let y = 0; y < 11; y++) {
@@ -644,19 +655,19 @@ function station() {
   s.add(print(wall));
 
   // the window: a night street, blinds half down, a patrol car going by
-  const Win = { x: 206, y: 12, w: 46, h: 50 };
+  const Win = { x: 314, y: 12, w: 62, h: 54 };
   const out = stage();
   out.rect(Win.x - 3, Win.y - 3, Win.w + 6, Win.h + 6, "#3a4b92");
   out.rect(Win.x - 3, Win.y - 3, Win.w + 6, 1, "#7f92d8");
   out.rect(Win.x, Win.y, Win.w, Win.h, "#1a1f4e");
   out.rect(Win.x, Win.y + 18, Win.w, Win.h - 18, "#262b63");
-  out.disc(Win.x + 36, Win.y + 13, 4, "#f5ecd2");
+  out.disc(Win.x + 50, Win.y + 14, 4, "#f5ecd2");
   const wr = rng(17);
-  for (const [x, y, w] of [[0, 24, 11], [12, 17, 9], [22, 27, 12], [35, 21, 11]]) {
+  for (const [x, y, w] of [[0, 24, 11], [12, 18, 9], [22, 28, 13], [36, 22, 11], [48, 30, 14]]) {
     out.rect(Win.x + x, Win.y + y, w, Win.h - y, "#0d1232");
-    for (let wy = y + 3; wy < 38; wy += 5) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (wr() < 0.45) out.rect(Win.x + wx, Win.y + wy, 1, 2, "#ffc861");
+    for (let wy = y + 3; wy < 42; wy += 5) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (wr() < 0.45) out.rect(Win.x + wx, Win.y + wy, 1, 2, "#ffc861");
   }
-  out.rect(Win.x, Win.y + 41, Win.w, 9, "#070a20");
+  out.rect(Win.x, Win.y + 45, Win.w, 9, "#070a20");
   s.add(print(out));
   const car = art(`
     ........RRBB..........
@@ -670,7 +681,7 @@ function station() {
     ..KgK..........KgK....
   `);
   s.defs += `<clipPath id="pane"><rect x="${Win.x * K}" y="${Win.y * K}" width="${Win.w * K}" height="${Win.h * K}"/></clipPath>`;
-  const carGo = s.play("patrol", LOOP, [[0, at(256, 45)], [2, at(256, 45)], [7, at(180, 45)], [LOOP, at(180, 45)]]);
+  const carGo = s.play("patrol", LOOP, [[0, at(400, 49)], [2, at(400, 49)], [7, at(286, 49)], [LOOP, at(286, 49)]]);
   const beacon = (a, b) => `<g ${during(s, "bcr", 0.5, [[0, 0.25]])}>${a}</g><g ${during(s, "bcb", 0.5, [[0.25, 0.5]])}>${b}</g>`;
   s.add(light("carr", 9, 1, 20, "#ff3b55", 0.85));
   s.body = s.body.slice(0, s.body.lastIndexOf("<circle")); // the light is used inside the car instead
@@ -682,26 +693,26 @@ function station() {
       `</g></g>`,
   );
   const blinds = stage();
-  for (let y = Win.y; y < Win.y + 17; y += 3) {
+  for (let y = Win.y; y < Win.y + 14; y += 3) {
     blinds.rect(Win.x, y, Win.w, 2, "#51629f");
     blinds.rect(Win.x, y, Win.w, 1, "#8698d6");
   }
-  blinds.rect(Win.x + 22, Win.y, 1, Win.h, "#3a4b92");
-  blinds.rect(Win.x + 5, Win.y + 17, 1, 9, "#c9cff7");
+  blinds.rect(Win.x + Win.w / 2, Win.y, 1, Win.h, "#3a4b92");
+  blinds.rect(Win.x + 5, Win.y + 14, 1, 9, "#c9cff7");
   blinds.rect(Win.x - 4, Win.y + Win.h + 1, Win.w + 8, 3, "#51629f");
   blinds.rect(Win.x - 4, Win.y + Win.h + 1, Win.w + 8, 1, "#8698d6");
   s.add(print(blinds));
 
   // the radar on the other wall
-  const R = { x: 29, y: 36, r: 21 };
-  s.add(light("radarglow", R.x, R.y, 38, "#45e3a0", 0.3));
+  const R = { x: 56, y: 40, r: 26 };
+  s.add(light("radarglow", R.x, R.y, 40, "#45e3a0", 0.16));
   const dish = stage();
   dish.disc(R.x, R.y, R.r + 3, "#3a4b92");
   dish.disc(R.x, R.y, R.r + 2, "#070c20");
   dish.disc(R.x, R.y, R.r, "#06231f");
   for (let a = 0; a < 720; a++) {
     const t = (a / 720) * Math.PI * 2;
-    for (const q of [R.r, 14, 7]) dish.set(R.x + Math.cos(t) * q, R.y + Math.sin(t) * q, q === R.r ? "#2f8f6c" : "#12503f");
+    for (const q of [R.r, 17, 9]) dish.set(R.x + Math.cos(t) * q, R.y + Math.sin(t) * q, q === R.r ? "#2f8f6c" : "#12503f");
   }
   dish.rect(R.x - R.r, R.y, R.r * 2 + 1, 1, "#12503f");
   dish.rect(R.x, R.y - R.r, 1, R.r * 2 + 1, "#12503f");
@@ -715,7 +726,7 @@ function station() {
     wedge += `<path d="M0 0L${n2(Math.cos(a0) * rr)} ${n2(Math.sin(a0) * rr)}L${n2(Math.cos(a1) * rr)} ${n2(Math.sin(a1) * rr)}z" fill="#5ef2a6" opacity="${n2(0.5 - i * 0.06)}"/>`;
   }
   s.add(`<g transform="translate(${R.x * K + 1} ${R.y * K + 1})"><g ${spin}>${wedge}<rect y="-1" width="${rr}" height="2" fill="#c9ffe2"/></g></g>`);
-  [[10, -9, "#ff5d6c"], [-9, -5, "#ffc861"], [5, 11, "#5ef2a6"], [-12, 9, "#ff5d6c"]].forEach(([x, y, c], i) => {
+  [[13, -11, "#ff5d6c"], [-11, -6, "#ffc861"], [6, 14, "#5ef2a6"], [-15, 11, "#ff5d6c"]].forEach(([x, y, c], i) => {
     const hit = (((Math.atan2(y, x) * 180) / Math.PI + 360) % 360) / 90; // seconds into the sweep
     const q = stage();
     q.rect(R.x + x - 1, R.y + y - 1, 3, 3, c);
@@ -732,21 +743,21 @@ function station() {
   const gr = rng(23);
   for (let i = 0; i < 40; i++) desk.rect(gr() * SW, 130 + gr() * 23, 8 + gr() * 24, 1, gr() < 0.5 ? "#7d5440" : "#5a3a2c");
   s.add(print(desk));
-  s.add(light("deskglow", 116, 128, 80, "#8fb8ff", 0.4));
+  s.add(light("deskglow", 193, 128, 84, "#8fb8ff", 0.24));
 
   // red and blue across the whole room while the car passes
   s.defs +=
-    `<linearGradient id="washr" x1="1" x2="0"><stop offset="0" stop-color="#ff3b55" stop-opacity=".34"/><stop offset=".6" stop-color="#ff3b55" stop-opacity="0"/></linearGradient>` +
-    `<linearGradient id="washb" x1="1" x2="0"><stop offset="0" stop-color="#3b8bff" stop-opacity=".4"/><stop offset=".6" stop-color="#3b8bff" stop-opacity="0"/></linearGradient>`;
+    `<linearGradient id="washr" x1="1" x2="0"><stop offset="0" stop-color="#ff3b55" stop-opacity=".2"/><stop offset=".6" stop-color="#ff3b55" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="washb" x1="1" x2="0"><stop offset="0" stop-color="#3b8bff" stop-opacity=".22"/><stop offset=".6" stop-color="#3b8bff" stop-opacity="0"/></linearGradient>`;
   const full = `width="${SW * K}" height="${SH * K}"`;
   s.add(`<g ${during(s, "wash", LOOP, [[2.6, 6.6]])}><g ${during(s, "wr", 0.5, [[0, 0.25]])}><rect ${full} fill="url(#washr)"/></g><g ${during(s, "wb", 0.5, [[0.25, 0.5]])}><rect ${full} fill="url(#washb)"/></g></g>`);
 
-  const m = monitor("m", ["argusph-1", "argusph-2"], { x: 59, y: 15, w: 136, h: 85 });
+  const m = monitor("m", ["argusph-1", "argusph-2"], { x: 114, y: 7, w: 150, h: 94 });
   s.add(m);
 
   // on the desk: the radio, and a coffee that has been a long night
   const set = stage();
-  const D = { x: 226, y: 98 };
+  const D = { x: 314, y: 98 };
   set.rect(D.x, D.y - 12, 2, 14, "#8a93c2");
   set.rect(D.x, D.y, 14, 29, "#1a2140");
   set.rect(D.x, D.y, 14, 1, "#5a6bb0");
@@ -772,18 +783,18 @@ function station() {
     WWWWWWWWss...
     .ssssssss....
   `);
-  s.add(sprite(cup, { W: "#f3f4ff", b: "#5a3423", s: "#aab3d8", Y: "#ffc861" }, 243, 134));
+  s.add(sprite(cup, { W: "#f3f4ff", b: "#5a3423", s: "#aab3d8", Y: "#ffc861" }, 346, 126));
   [0, 1].forEach((k) => {
     const q = stage();
-    for (let i = 0; i < 9; i++) q.set(246 + Math.round(Math.sin((i + k * 3) * 0.9) * 1.4), 131 - i, "#c9cff7");
-    for (let i = 0; i < 6; i++) q.set(250 + Math.round(Math.sin((i + k * 3) * 0.9 + 2) * 1.2), 131 - i, "#8a93c2");
+    for (let i = 0; i < 9; i++) q.set(349 + Math.round(Math.sin((i + k * 3) * 0.9) * 1.4), 123 - i, "#c9cff7");
+    for (let i = 0; i < 6; i++) q.set(353 + Math.round(Math.sin((i + k * 3) * 0.9 + 2) * 1.2), 123 - i, "#8a93c2");
     s.add(`<g opacity=".7">${print(q, during(s, `steam${k}`, 1.2, [[k * 0.6, k * 0.6 + 0.6]]))}</g>`);
   });
 
-  s.add(phone("ap", "argusph-phone", { x: 173, y: 52, w: 40, h: 82 }));
+  s.add(phone("ap", "argusph-phone", { x: 246, y: 37, w: 44, h: 97 }));
 
   // Officer Kuro
-  const C = { x: 11, y: 100 };
+  const C = { x: 58, y: 99 };
   const sh = stage();
   sh.rect(C.x + 4, C.y + 26, 28, 2, "#5a3a2c");
   s.add(print(sh));
@@ -811,7 +822,7 @@ function library() {
   for (let x = 0; x < SW; x += 13) p.rect(x, 0, 1, 128, "#331c29");
 
   // shelves on both sides, full but for one gap
-  const GAP = { x: 32, y: 55 };
+  const GAP = { x: 64, y: 55 };
   const r = rng(29);
   const shelf = (x0, w) => {
     p.rect(x0, 0, w, 128, "#24131c");
@@ -836,22 +847,14 @@ function library() {
     p.rect(x0, 0, 2, 128, "#8a5638");
     p.rect(x0 + w - 2, 0, 2, 128, "#6b4030");
   };
-  shelf(0, 54);
-  shelf(206, 54);
+  shelf(0, 90);
+  shelf(310, 90);
 
-  // a tall window behind the screen
-  p.rect(82, 0, 96, 60, "#8a5638");
-  p.rect(85, 0, 90, 60, "#1b2554");
-  p.rect(85, 0, 90, 14, "#141b44");
-  p.rect(129, 0, 2, 60, "#8a5638");
-  [[92, 5], [101, 12], [113, 4], [121, 14], [139, 6], [168, 4], [148, 13]].forEach(([x, y]) => p.set(x, y, "#e6e9ff"));
-  p.disc(157, 8, 5, "#f5ecd2");
-  p.disc(159, 7, 4, "#fffaf0");
   s.add(print(p));
 
   // hanging lamps
-  for (const [i, x] of [66, 194].entries()) {
-    s.add(light(`lamp${i}`, x, 22, 46, "#ffc46b", 0.55, s.play(`lampf${i}`, 5 + i, [[0, 1], [2, 0.86], [3, 0.97], [5 + i, 1]], "opacity")));
+  for (const [i, x] of [101, 298].entries()) {
+    s.add(light(`lamp${i}`, x, 24, 44, "#ffc46b", 0.4, s.play(`lampf${i}`, 5 + i, [[0, 1], [2, 0.86], [3, 0.97], [5 + i, 1]], "opacity")));
     const l = stage();
     l.rect(x, 0, 1, 12, "#1a0f16");
     for (let k = 0; k < 6; k++) l.rect(x - 2 - k, 12 + k, 5 + k * 2, 1, k === 0 ? "#6fd0b8" : "#2f8f7a");
@@ -869,8 +872,8 @@ function library() {
   const gr = rng(71);
   for (let i = 0; i < 46; i++) desk.rect(gr() * SW, 131 + gr() * 22, 8 + gr() * 26, 1, gr() < 0.5 ? "#9c6140" : "#77442b");
   s.add(print(desk));
-  s.add(light("page", 130, 126, 84, "#ffe3b0", 0.42));
-  s.add(laptop("l", ["library-1", "library-2", "library-3"], { x: 62, y: 26, w: 136, h: 85 }));
+  s.add(light("page", 200, 126, 90, "#ffe3b0", 0.28));
+  s.add(laptop("l", ["library-1", "library-2", "library-3"], { x: 120, y: 11, w: 160, h: 100 }));
 
   // a book rises from the desk, is read by a green light, and finds its place
   const open = new Pixels(30, 19);
@@ -884,9 +887,9 @@ function library() {
     open.rect(19, y, 8, 1, "#b7a583");
   }
   open.rect(18, 4, 9, 5, "#5aa3a0");
-  const B = { x: 13, y: 100 };
+  const B = { x: 38, y: 98 };
   const lift = s.play("rise", LOOP, [[0, at(B.x, B.y + 9)], [1.2, at(B.x, B.y)], [2.2, at(B.x, B.y - 1.5)], [3.2, at(B.x, B.y)], [4.4, at(B.x, B.y - 1)], [LOOP, at(B.x, B.y - 1)]], "transform", "ease-in-out");
-  s.add(light("scanglow", B.x + 15, B.y + 8, 26, "#5ef2a6", 0.55, during(s, "sg", LOOP, [[1.2, 4.6]])));
+  s.add(light("scanglow", B.x + 15, B.y + 8, 24, "#5ef2a6", 0.35, during(s, "sg", LOOP, [[1.2, 4.6]])));
   s.add(`<g ${during(s, "openb", LOOP, [[0, 4.8], [12.8, LOOP]])}><g ${lift}><g shape-rendering="crispEdges">${open.toSVG(K)}</g></g></g>`);
   const scan = s.play("scan", LOOP, [[0, at(B.x - 3, B.y)], [1.2, at(B.x - 3, B.y - 2)], [2.0, at(B.x - 3, B.y + 17)], [2.8, at(B.x - 3, B.y - 2)], [3.6, at(B.x - 3, B.y + 17)], [4.4, at(B.x - 3, B.y - 2)], [LOOP, at(B.x - 3, B.y - 2)]]);
   s.add(`<g ${during(s, "scanon", LOOP, [[1.2, 4.6]])}><g ${scan}><rect width="${36 * K}" height="3" fill="#b8ffd9"/><rect y="3" width="${36 * K}" height="8" fill="#5ef2a6" opacity=".35"/></g></g>`);
@@ -895,20 +898,12 @@ function library() {
   shut.rect(5, 0, 1, 18, "#b33a26");
   shut.rect(0, 3, 6, 1, "#ffe3b0");
   shut.rect(1, 7, 4, 4, "#ffe3b0");
-  const home = s.play("home", LOOP, [[0, at(25, 98)], [4.8, at(25, 98), "cubic-bezier(.3,0,.3,1)"], [6.4, at(GAP.x, GAP.y + 1)], [LOOP, at(GAP.x, GAP.y + 1)]]);
-  s.add(light("homeglow", GAP.x + 3, GAP.y + 10, 17, "#ffe08a", 0.9, s.play("hg", LOOP, [[0, 0], [6.3, 0], [6.6, 1], [8.6, 0], [LOOP, 0]], "opacity")));
+  const home = s.play("home", LOOP, [[0, at(50, 96)], [4.8, at(50, 96), "cubic-bezier(.3,0,.3,1)"], [6.4, at(GAP.x, GAP.y + 1)], [LOOP, at(GAP.x, GAP.y + 1)]]);
+  s.add(light("homeglow", GAP.x + 3, GAP.y + 10, 16, "#ffe08a", 0.7, s.play("hg", LOOP, [[0, 0], [6.3, 0], [6.6, 1], [8.6, 0], [LOOP, 0]], "opacity")));
   s.add(`<g ${during(s, "shutb", LOOP, [[4.8, 12.8]])}><g ${home}><g shape-rendering="crispEdges">${shut.toSVG(K)}</g></g></g>`);
-  // dust in the lamplight
-  [0, 1, 2].forEach((k) => {
-    const q = stage();
-    const dr = rng(200 + k);
-    for (let i = 0; i < 9; i++) q.set(dr() * SW, 20 + dr() * 90, "#ffe3b0");
-    s.add(print(q, s.play(`dust${k}`, 7 + k * 2, [[0, "translate(0,0)"], [(7 + k * 2) / 2, `translate(${k % 2 ? 8 : -8}px,-14px)`], [7 + k * 2, "translate(0,0)"]], "transform", "steps(14)") + ' opacity=".55"'));
-  });
-
   // Kuro, asleep on the reading list
   const pile = stage();
-  const stack = [["#2a6f87", 212, 42], ["#e9c46a", 215, 38], ["#8a4f7d", 210, 43]];
+  const stack = [["#2a6f87", 334, 42], ["#e9c46a", 337, 38], ["#8a4f7d", 332, 43]];
   stack.forEach(([c, x, w], i) => {
     const y = 143 - i * 7;
     pile.rect(x, y, w, 7, c);
@@ -919,7 +914,7 @@ function library() {
     pile.rect(x, y + 6, w, 1, "#00000055");
   });
   s.add(print(pile));
-  kuro(s, { x: 216, y: 108, rim: "#8a5a68", period: LOOP, rest: "sleep", script: [{ act: "sleep", until: LOOP }] });
+  kuro(s, { x: 338, y: 108, rim: "#8a5a68", period: LOOP, rest: "sleep", script: [{ act: "sleep", until: LOOP }] });
   return s;
 }
 

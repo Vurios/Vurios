@@ -69,9 +69,11 @@ export function fit(text, size, maxWidth, font = "mono") {
 }
 
 // ------------------------------------------------------------------ document
-export function svgDoc({ width, height, title, desc, css = "", defs = "", body }) {
+// `slice` is for a picture that sits flush against its neighbours in the
+// README: it fills its box exactly, so no hairline opens between them.
+export function svgDoc({ width, height, title, desc, css = "", defs = "", body, slice = false }) {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${slice ? ` preserveAspectRatio="none"` : ""} role="img" aria-labelledby="title desc">` +
     `<title id="title">${esc(title)}</title><desc id="desc">${esc(desc)}</desc>` +
     (css ? `<style>${css}</style>` : "") +
     (defs ? `<defs>${defs}</defs>` : "") +

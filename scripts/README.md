@@ -5,7 +5,7 @@ There are no dependencies: Node 18 or newer is all they need.
 
 | Command | What it draws |
 |---|---|
-| `node scripts/static.mjs` | the hero, the About card, the services, the patches, the mission cards, the tech stack, the link buttons and the footer, into `assets/` |
+| `node scripts/static.mjs` | the hero, the About card, the services, the patches, the project cards, the tech stack, the buttons and the footer, into `assets/` |
 | `GITHUB_TOKEN=$(gh auth token) node scripts/live.mjs` | the telemetry and the sky, into `dist/` |
 
 Both take `--freeze <seconds>` to hold every animation at one moment (handy
@@ -31,13 +31,22 @@ links to, so no daily commits pile up on `main`.
 
 - Words, the About card, the services, projects, honours, the tech stack: `lib/content.mjs`
 - Pictures: `art/` (one file per picture)
-- The little world on each mission card: `art/scenes.mjs`, built from the stage,
+- The little world on each project card: `art/scenes.mjs`, built from the stage,
   laptop, monitor and phone in `lib/scene.mjs`
 - Colours: `lib/theme.mjs` for the cards, the top of `art/hero.mjs` for the scene
 - The hero's story (when the plane reaches the mailbox, when the bug gets out):
   the `AT` timeline at the top of `art/hero.mjs`
 
 After editing, run `node scripts/static.mjs` and commit `assets/`.
+
+## Only the buttons are links
+
+A README can link nothing smaller than a whole picture. So a card with a button
+is cut into pieces that sit flush: the card (no link), then a row of blank
+edge, linked button and tail, all drawn by `art/foot.mjs`. In the README each of
+those paragraphs stays on one line, because a space or line break between two
+pictures opens a gap. Pictures inside `<picture>` with no link around them are
+not clickable on GitHub.
 
 ## Credits
 
@@ -50,5 +59,5 @@ After editing, run `node scripts/static.mjs` and commit `assets/`.
   The files here are subsets.
 - Tool logos: mostly [Simple Icons](https://simpleicons.org) (CC0),
   stored in `data/icons.json`.
-- Project screenshots in `data/screens/` are from the portfolio (640 pixels wide
+- Project screenshots in `data/screens/` are from the portfolio (800 pixels wide
   for a laptop or monitor, 200 for a phone).

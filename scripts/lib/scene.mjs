@@ -7,8 +7,8 @@ import { Pixels } from "./pixels.mjs";
 import { n2, scriptsDir } from "./svg.mjs";
 import { anim, timedKeyframes } from "./anim.mjs";
 
-export const STAGE = { w: 260, h: 154 }; // canvas pixels
-export const K = 2; // SVG units per pixel
+export const STAGE = { w: 400, h: 150 }; // canvas pixels
+export const K = 2.5; // SVG units per pixel
 
 export const stage = () => new Pixels(STAGE.w, STAGE.h);
 
@@ -31,10 +31,8 @@ export function bands(id, list, end) {
   let body = "";
   const w = STAGE.w * K;
   const cells = [[[0, 0]], [[0, 0], [1, 1]], [[0, 0], [1, 1], [1, 0]]]; // 25, 50, 75 %
-  list.forEach(([y, c], i) => {
-    const next = list[i + 1]?.[0] ?? end;
-    body += `<rect y="${y * K}" width="${w}" height="${(next - y) * K}" fill="${c}"/>`;
-  });
+  // each band runs on under the next, so no seam shows between them
+  for (const [y, c] of list) body += `<rect y="${y * K}" width="${w}" height="${(end - y) * K}" fill="${c}"/>`;
   list.slice(1).forEach(([y, c], i) => {
     cells.forEach((on, j) => {
       const pid = `${id}${i}${j}`;
@@ -100,11 +98,6 @@ function bezel(p, { x, y, w, h }, side, bottom, m = METAL) {
   p.rect(X + W - 1, Y + 2, 1, H - 4, m.dark);
 }
 
-const glare = (id, { x, y, w, h }) => ({
-  defs: `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".32" stop-color="#fff" stop-opacity=".05"/><stop offset=".33" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
-  body: `<rect x="${x * K}" y="${y * K}" width="${w * K}" height="${h * K}" fill="url(#${id})"/>`,
-});
-
 /** An open laptop. `win` is the screen; the base sits right under it. */
 export function laptop(id, names, win) {
   const p = stage();
@@ -120,8 +113,7 @@ export function laptop(id, names, win) {
   p.rect(L + 4, top + 5, W - 8, 1, METAL.dark);
   p.rect(win.x + Math.floor(win.w / 2) - 12, top + 1, 24, 2, "#464f80");
   const s = screens(id, names, win);
-  const g = glare(`${id}g`, win);
-  return { css: s.css, defs: g.defs, body: print(p) + s.body + g.body, foot: top + 6 };
+  return { css: s.css, defs: "", body: print(p) + s.body, foot: top + 6 };
 }
 
 /** A desktop monitor on a stand. */
@@ -138,8 +130,7 @@ export function monitor(id, names, win) {
   p.rect(cx - 20, under + 7, 40, 1, "#c3caec");
   p.rect(cx - 19, under + 9, 38, 1, METAL.dark);
   const s = screens(id, names, win);
-  const g = glare(`${id}g`, win);
-  return { css: s.css, defs: g.defs, body: print(p) + s.body + g.body, foot: under + 10 };
+  return { css: s.css, defs: "", body: print(p) + s.body, foot: under + 10 };
 }
 
 /** A phone standing in front of things. */
@@ -153,11 +144,10 @@ export function phone(id, name, win) {
   p.rect(x - 3, y - 1, 1, h + 2, "#5a628f");
   p.rect(x + w + 2, y - 1, 1, h + 2, "#2a3058");
   p.rect(x + w + 3, y + 14, 1, 9, "#2a3058");
-  const g = glare(`${id}g`, win);
   return {
     css: "",
-    defs: g.defs + `<clipPath id="${id}c"><rect x="${x * K}" y="${y * K}" width="${w * K}" height="${h * K}" rx="5"/></clipPath>`,
-    body: print(p) + `<g clip-path="url(#${id}c)"><image x="${x * K}" y="${y * K}" width="${w * K}" height="${h * K}" preserveAspectRatio="xMidYMin slice" href="${jpg(name)}"/>${g.body}</g>`,
+    defs: `<clipPath id="${id}c"><rect x="${x * K}" y="${y * K}" width="${w * K}" height="${h * K}" rx="5"/></clipPath>`,
+    body: print(p) + `<g clip-path="url(#${id}c)"><image x="${x * K}" y="${y * K}" width="${w * K}" height="${h * K}" preserveAspectRatio="xMidYMin slice" href="${jpg(name)}"/></g>`,
     foot: y + h + 3,
   };
 }

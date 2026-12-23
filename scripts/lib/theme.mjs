@@ -22,11 +22,13 @@ export const THEME = {
  * (star dust at night, a dot grid on paper), pixel brackets in the corners
  * and a mono label top-left.
  */
-export function frame(t, w, h, { label, meta = "", live = false, seed = 1, clear = null }) {
+export function frame(t, w, h, { label, meta = "", live = false, seed = 1, clear = null, plain = false }) {
   const night = t === THEME.night;
   const r = rng(seed);
   let texture = "";
-  if (night) {
+  if (plain) {
+    // no texture: the card carries on into the row below it
+  } else if (night) {
     for (let i = 0; i < Math.round((w * h) / 2600); i++) {
       const x = Math.round(r() * (w - 40)) + 20;
       const y = Math.round(r() * (h - 40)) + 20;
