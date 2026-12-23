@@ -67,3 +67,7 @@ export const frameDefs = (t) =>
 
 /** The status-dot pulse used by `live` frames. */
 export const pulseCSS = (anim) => `@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{${anim("pulse", 1.8, { timing: "ease-in-out" })}}`;
+
+/** Brand colours too pale to read on paper, deepened for the day cards. */
+const ON_PAPER = { react: "#0f8fb5", supabase: "#1a9c66", java: "#d97706", canva: "#0099a1", javascript: "#e0b400", xampp: "#e8650f" };
+export const brand = (icon, key, t) => (t === THEME.day && ON_PAPER[key]) || icon.hex || t.ink;
