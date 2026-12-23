@@ -60,6 +60,20 @@ export function wrap(text, size, maxWidth, font = "sans") {
   return lines;
 }
 
+/** Word wrap that evens out two-line text, so no word is left alone. */
+export function balance(text, size, maxWidth, font = "sans") {
+  const lines = wrap(text, size, maxWidth, font);
+  if (lines.length !== 2) return lines;
+  const words = text.split(/\s+/);
+  let best = lines;
+  const widest = (l) => Math.max(...l.map((s) => measure(s, size, font)));
+  for (let i = 1; i < words.length; i++) {
+    const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    if (widest(pair) < widest(best)) best = pair;
+  }
+  return best;
+}
+
 /** Fit `text` into `maxWidth` by trimming with an ellipsis. */
 export function fit(text, size, maxWidth, font = "mono") {
   if (measure(text, size, font) <= maxWidth) return text;

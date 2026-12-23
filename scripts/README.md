@@ -31,8 +31,9 @@ links to, so no daily commits pile up on `main`.
 
 - Words, the About card, the services, projects, honours, the tech stack: `lib/content.mjs`
 - Pictures: `art/` (one file per picture)
-- The little world on each project card: `art/scenes.mjs`, built from the stage,
-  laptop, monitor and phone in `lib/scene.mjs`
+- The three-panel comic on each project card: `art/comics.mjs`, with the people and
+  props in `art/cast.mjs` and the panel kit in `lib/scene.mjs`; its captions are
+  the `story` lines in `lib/content.mjs`
 - Colours: `lib/theme.mjs` for the cards, the top of `art/hero.mjs` for the scene
 - The hero's story (when the plane reaches the mailbox, when the bug gets out):
   the `AT` timeline at the top of `art/hero.mjs`
@@ -59,5 +60,4 @@ not clickable on GitHub.
   The files here are subsets.
 - Tool logos: mostly [Simple Icons](https://simpleicons.org) (CC0),
   stored in `data/icons.json`.
-- Project screenshots in `data/screens/` are from the portfolio (800 pixels wide
-  for a laptop or monitor, 200 for a phone).
+- Project screenshots in `data/screens/` are from the portfolio, 800 pixels wide.

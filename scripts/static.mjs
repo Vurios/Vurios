@@ -18,9 +18,9 @@ const { hero } = await import("./art/hero.mjs");
 const { aboutCard } = await import("./art/about.mjs");
 const { servicesCard } = await import("./art/services.mjs");
 const { patchesSVG } = await import("./art/patches.mjs");
-const { missionCard, COLUMN } = await import("./art/missions.mjs");
+const { missionCard } = await import("./art/missions.mjs");
 const { pad, button, tail, BUTTON } = await import("./art/foot.mjs");
-const { stack } = await import("./art/stack.mjs");
+const { keyboardSVG } = await import("./art/keyboard.mjs");
 const { linkButton } = await import("./art/links.mjs");
 const { footer } = await import("./art/footer.mjs");
 const { missions, links, contact } = await import("./lib/content.mjs");
@@ -33,8 +33,8 @@ const jobs = {
   "services-night.svg": () => servicesCard("night"),
   "services-day.svg": () => servicesCard("day"),
   "patches.svg": () => patchesSVG(),
-  "stack-night.svg": () => stack("night"),
-  "stack-day.svg": () => stack("day"),
+  "keyboard-night.svg": () => keyboardSVG("night"),
+  "keyboard-day.svg": () => keyboardSVG("day"),
   "footer-night.svg": () => footer("night"),
   "footer-day.svg": () => footer("day"),
 };
@@ -45,7 +45,7 @@ for (const mode of ["night", "day"]) {
   missions.forEach((m, i) => {
     jobs[`mission-${m.slug}-${mode}.svg`] = () => missionCard(mode, i);
     jobs[`button-${m.slug}-${mode}.svg`] = () => button(mode, m.cta);
-    jobs[`tail-${m.slug}-${mode}.svg`] = () => tail(mode, EDGE + BUTTON, { tools: m.stack, from: COLUMN });
+    jobs[`tail-${m.slug}-${mode}.svg`] = () => tail(mode, EDGE + BUTTON, { tools: m.stack, from: EDGE + BUTTON + 30 });
   });
   jobs[`edge-${mode}.svg`] = () => pad(mode, EDGE);
   jobs[`edge-wide-${mode}.svg`] = () => pad(mode, WIDE);

@@ -81,7 +81,9 @@ export const missions = [
       { name: "TypeScript", icon: "typescript" },
       { name: "Cloudflare", icon: "cloudflare" },
     ],
-    scene: "Picture: a laptop on the Moon plays the game while a laser bounces home off the little mirrors, an astronaut waves and Kuro the cat sits by in a helmet.",
+    story: ["Dad left letters he never sent.", "So you deliver them to real NASA machines.", "Every fact comes from NASA."],
+    scene: "Comic: a father's unposted letters lie on his desk under the Moon while Kuro the cat looks on; the game; a kid in a space suit hands a letter to the mirrors Apollo left on the Moon, and a laser answers from them to Earth.",
+    colour: { night: "#ff9c5a", day: "#c9571a" },
     award: "GRAND CHAMPION · NASA SPACE APPS LEGAZPI 2026",
     cta: "PLAY THE GAME",
     href: "https://piecesofhome.pages.dev",
@@ -97,7 +99,9 @@ export const missions = [
       { name: "Supabase", icon: "supabase" },
       { name: "PostgreSQL", icon: "postgresql" },
     ],
-    scene: "Picture: outdoor movie night on campus, with the app on the big screen; a coder and a designer in the audience find each other.",
+    story: ["A big idea, but nobody to build it with.", "DevTayo finds teammates by skill.", "Team found. Time to build."],
+    scene: "Comic: a student sits alone with a big idea and empty chairs; the app; four students jump for joy and shout Tara, which means let us go.",
+    colour: { night: "#c79bff", day: "#7d45c9" },
     cta: "VISIT DEVTAYO",
     href: "https://devtayo.tsa-bu.workers.dev",
   },
@@ -112,7 +116,9 @@ export const missions = [
       { name: "Supabase", icon: "supabase" },
       { name: "Leaflet", icon: "leaflet" },
     ],
-    scene: "Picture: a flood at night; a red pin drops on a house, a rescue boat crosses the water and the pin turns green, with the dispatch portal and the resident app in front.",
+    story: ["A flood! Which hotline do I call?", "One report goes to the right office.", "Help is on the way."],
+    scene: "Comic: someone on a roof in a flood, surrounded by ringing phones; the app; a rescue boat brings them home with Kuro aboard and a green check overhead.",
+    colour: { night: "#62c8ff", day: "#1f7fb5" },
     award: "3RD PLACE · IBALONG HACKATHON 2026",
     cta: "VIEW THE CODE",
     href: "https://github.com/Vurios/SARO",
@@ -128,14 +134,16 @@ export const missions = [
       { name: "Python", icon: "python" },
       { name: "Cloud Run", icon: "googlecloud" },
     ],
-    scene: "Picture: the station desk at night, with a radar on the wall, a patrol car passing the window, the crime map on the monitor, the responder app on a phone and Kuro in a police cap.",
+    story: ["Reports keep coming in, all night.", "Now each one is on a live map.", "And on a responder's phone."],
+    scene: "Comic: Kuro in a police cap between two growing piles of reports; the app; a patrol car drives through the night with the report on a phone.",
+    colour: { night: "#ffd23a", day: "#a87900" },
     cta: "SEE THE PROJECT",
     href: "https://kim-deguzman.vercel.app/#projects",
   },
   {
     slug: "library",
     name: "AI Book Collection System",
-    kind: "CAPSTONE · BICOL UNIVERSITY POLANGUI",
+    kind: "CAPSTONE · BICOL UNIVERSITY",
     line: "Scan a book cover and the catalog fills itself in; ask the collection questions in plain language.",
     stack: [
       { name: "PHP", icon: "php" },
@@ -143,7 +151,9 @@ export const missions = [
       { name: "Firebase", icon: "firebase" },
       { name: "Gemini Vision", icon: "googlegemini" },
     ],
-    scene: "Picture: a reading room at night, where a book rises, is scanned by a green light and flies to its place on the shelf while Kuro sleeps on a pile of books.",
+    story: ["So many books to type in.", "Snap a cover. AI fills in the details.", "Need one? Just ask."],
+    scene: "Comic: a tired librarian under a mountain of books; the app; tidy shelves with Kuro asleep on top, and a question answered with the right book.",
+    colour: { night: "#5ed6a6", day: "#1a8a5e" },
     cta: "SEE THE PROJECT",
     href: "https://kim-deguzman.vercel.app/#projects",
   },
@@ -157,58 +167,73 @@ export const patches = [
   { top: "PRESIDENT'S & DEAN'S", banner: "LISTER", bottom: "SINCE A.Y. 2023", icon: "star" },
 ];
 
-/** The tech stack, eight tools to a shelf, the most used first. */
-export const shelves = [
-  {
-    title: ["LANGUAGES"],
-    tools: [
-      { name: "TypeScript", icon: "typescript" },
-      { name: "JavaScript", icon: "javascript" },
-      { name: "Python", icon: "python" },
-      { name: "PHP", icon: "php" },
-      { name: "Java", icon: "java" },
-      { name: "Kotlin", icon: "kotlin" },
-      { name: "C#", icon: "dotnet" },
-      { name: "C++", icon: "cplusplus" },
+/**
+ * The tech stack, as the rows of a keyboard. The last key in a row is the
+ * wide one, so give it the longest name. `space` is the row with the space bar.
+ */
+export const keyboard = {
+  rows: [
+    {
+      title: "LANGUAGES",
+      keys: [
+        { name: "Python", icon: "python" },
+        { name: "PHP", icon: "php" },
+        { name: "Java", icon: "java" },
+        { name: "Kotlin", icon: "kotlin" },
+        { name: "C#", icon: "dotnet" },
+        { name: "C++", icon: "cplusplus" },
+        { name: "JavaScript", icon: "javascript" },
+        { name: "TypeScript", icon: "typescript" },
+      ],
+    },
+    {
+      title: "WEB & MOBILE",
+      keys: [
+        { name: "React", icon: "react" },
+        { name: "Svelte", icon: "svelte" },
+        { name: "Next.js", icon: "nextdotjs" },
+        { name: "Three.js", icon: "threedotjs" },
+        { name: "Flutter", icon: "flutter" },
+        { name: "Leaflet", icon: "leaflet" },
+        { name: "HTML/CSS", icon: "html5" },
+        { name: "React Native", icon: "react" },
+      ],
+    },
+    {
+      title: "BACKEND & CLOUD",
+      keys: [
+        { name: "Supabase", icon: "supabase" },
+        { name: "Firebase", icon: "firebase" },
+        { name: "PostgreSQL", icon: "postgresql" },
+        { name: "MySQL", icon: "mysql" },
+        { name: "Node.js", icon: "nodedotjs" },
+        { name: "Cloudflare", icon: "cloudflare" },
+        { name: "Vercel", icon: "vercel" },
+        { name: "Google Cloud", icon: "googlecloud" },
+      ],
+    },
+    {
+      title: "TOOLS & AI",
+      keys: [
+        { name: "GitHub", icon: "github" },
+        { name: "Figma", icon: "figma" },
+        { name: "Canva", icon: "canva" },
+        { name: "WordPress", icon: "wordpress" },
+        { name: "Claude", icon: "claude" },
+        { name: "Gemini", icon: "googlegemini" },
+        { name: "ChatGPT", icon: "chatgpt" },
+        { name: "Antigravity", icon: "antigravity" },
+      ],
+    },
+  ],
+  space: {
+    before: [
+      { name: "Vite", icon: "vite" },
+      { name: "Dart", icon: "dart" },
+    ],
+    after: [
+      { name: "Bootstrap", icon: "bootstrap" },
+      { name: "XAMPP", icon: "xampp" },
     ],
   },
-  {
-    title: ["WEB", "& MOBILE"],
-    tools: [
-      { name: "React", icon: "react" },
-      { name: "React Native", icon: "react" },
-      { name: "Svelte", icon: "svelte" },
-      { name: "Next.js", icon: "nextdotjs" },
-      { name: "Flutter", icon: "flutter" },
-      { name: "Three.js", icon: "threedotjs" },
-      { name: "Leaflet", icon: "leaflet" },
-      { name: "HTML/CSS", icon: "html5" },
-    ],
-  },
-  {
-    title: ["BACKEND", "& CLOUD"],
-    tools: [
-      { name: "Supabase", icon: "supabase" },
-      { name: "PostgreSQL", icon: "postgresql" },
-      { name: "Firebase", icon: "firebase" },
-      { name: "MySQL", icon: "mysql" },
-      { name: "Node.js", icon: "nodedotjs" },
-      { name: "Google Cloud", icon: "googlecloud" },
-      { name: "Vercel", icon: "vercel" },
-      { name: "Cloudflare", icon: "cloudflare" },
-    ],
-  },
-  {
-    title: ["TOOLS", "& AI"],
-    tools: [
-      { name: "GitHub", icon: "github" },
-      { name: "Figma", icon: "figma" },
-      { name: "Canva", icon: "canva" },
-      { name: "WordPress", icon: "wordpress" },
-      { name: "Claude", icon: "claude" },
-      { name: "Gemini", icon: "googlegemini" },
-      { name: "ChatGPT", icon: "chatgpt" },
-      { name: "Antigravity", icon: "antigravity" },
-    ],
-  },
-];
+};
