@@ -1,10 +1,12 @@
-// The last year of contributions as a real sky: a planetarium dome over the
-// workshop's hill. Every day is a star. The weeks rise on the left horizon a
-// year ago and set on the right one today; the seven rings are the days of
-// the week. Busier days burn brighter, busier weeks light up the Milky Way
-// behind them, and a line joins the best night of each week into one long
-// constellation. A telescope sweeps the year from end to end: stars come out
-// as its beam passes and the counter reads out each month, then the total.
+// The last year of contributions as a planetarium: a dome over the workshop's
+// hill, cut into twelve slices, one a month, with the month's name and its
+// total on the rim. Inside a slice every day is one star, on the ring of its
+// weekday, and a busier day is a bigger star. The year runs from the left
+// horizon, a year ago, to the right one, today. A telescope sweeps across it,
+// lighting each slice while the number in the middle reads that month out.
+//
+// Kept plain on purpose: no clouds, no lines between stars, nothing that has
+// to be decoded. If something is added here, it has to replace something.
 import { svgDoc, fontCSS, esc, n2, rng } from "../lib/svg.mjs";
 import { anim, stepKeyframes, timedKeyframes, reducedMotion } from "../lib/anim.mjs";
 import { THEME, frame, frameDefs, pulseCSS } from "../lib/theme.mjs";
@@ -14,12 +16,12 @@ import { MONTHS } from "../lib/github.mjs";
 const W = 1000;
 const H = 596;
 const C = { x: 500, y: 492 }; // the telescope's pivot, and the middle of the dome
-const RING = { first: 246, pitch: 27 }; // Sunday's ring, then outwards to Saturday's
+const RING = { first: 226, pitch: 26 }; // Sunday's ring, then outwards to Saturday's
 const RIM = RING.first + 6 * RING.pitch + 18;
-const EDGE = 176; // degrees: the first week, just above the left horizon
+const EDGE = 178; // degrees: where the first week starts, on the left horizon
 const GROUND = 520;
-const LOOP = 28;
-const SWEEP = [1, 16]; // the telescope crosses the year between these seconds
+const LOOP = 17;
+const SWEEP = [0.8, 9.6]; // the telescope crosses the year between these seconds
 
 const LONG = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
 const fmt = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
@@ -28,34 +30,29 @@ const rad = (deg) => (deg * Math.PI) / 180;
 
 const LOOK = {
   night: {
-    dome: ["#1d2566", "#131a4a", "#0d1335"], domeOp: 1, ring: "#2b3472", tick: "#4a5596",
-    mag: ["#46508f", "#8d9cf0", "#cdd8ff", "#ffffff", "#ffe6a8"], flare: ["", "", "#9fb0ff", "#cdd8ff", "#ffc861"],
-    neb: ["#8b6bff", "#4f8dff", "#ff6fa8"], nebOp: 0.5, line: "#ffc861", beam: "#fff1b8", beamOp: 0.42,
-    glow: "#ff9a5c", far: "#1b2358", near: "#080c22", edge: "#3a4791", tree: "#0c1130",
-    tube: ["#e9ecff", "#9aa5dc", "#ffc861"], leg: "#6b76b0", rim: "#4a58b0", dim: 0.36,
+    dome: "#111844", slice: ["#1a225c", "#141b4c"], lit: "#ffe9a8", litOp: 0.2, ring: "#3a4486",
+    mag: ["#3f4988", "#8494ee", "#c3cfff", "#ffffff", "#ffc861"],
+    beam: "#fff1b8", beamOp: 0.5, glow: "#ff9a5c", glowOp: 0.3,
+    far: "#1b2358", near: "#080c22", edge: "#3a4791", tree: "#0c1130",
+    tube: ["#e9ecff", "#9aa5dc", "#ffc861"], leg: "#6b76b0", rim: "#4a58b0", low: "#a3abd6", now: "#ffc861",
   },
   day: {
-    dome: ["#dfe6f2", "#eef0ee", "#f6f3e8"], domeOp: 1, ring: "#cfc8b4", tick: "#9a917a",
-    mag: ["#c9c0a8", "#6f7db8", "#3b4a94", "#1b2355", "#b8460f"], flare: ["", "", "#8d99cc", "#4a59a4", "#e07a3a"],
-    neb: ["#8f9bdc", "#7fb4e0", "#e9a48f"], nebOp: 0.42, line: "#b8460f", beam: "#ffb52e", beamOp: 0.4,
-    glow: "#ffd9a0", far: "#c9c4b4", near: "#2a335f", edge: "#141a3a", tree: "#3b4573",
-    tube: ["#26305e", "#4a5490", "#b8460f"], leg: "#4a5379", rim: "#7d88c8", dim: 0.4,
+    dome: "#f4f1e6", slice: ["#e3e9f4", "#eef1f5"], lit: "#ffb52e", litOp: 0.32, ring: "#c4c6cf",
+    mag: ["#c3c5cf", "#7d8bc9", "#4557ab", "#1b2355", "#d2540f"],
+    beam: "#ffb52e", beamOp: 0.5, glow: "#ffd9a0", glowOp: 0.5,
+    far: "#c9c4b4", near: "#2a335f", edge: "#141a3a", tree: "#3b4573",
+    tube: ["#26305e", "#4a5490", "#b8460f"], leg: "#4a5379", rim: "#7d88c8", low: "#d5dbf2", now: "#ffc861",
   },
 };
 
-/** A star in pixels, centred on (x, y); brighter levels grow a flare. */
-function star(k, level, x, y, boost = 0) {
+/** A star in pixels, centred on (x, y): a speck for a day off, then four sizes. */
+function star(k, level, x, y) {
   x = Math.round(x);
   y = Math.round(y);
   const r = (a, b, w, h) => `<rect x="${x + a}" y="${y + b}" width="${w}" height="${h}"/>`;
-  if (level === 0) return `<g fill="${k.mag[0]}">${r(-1, -1, 2, 2)}</g>`;
-  if (level === 1) return `<g fill="${k.mag[1]}">${r(-2, -2, 4, 4)}</g>`;
-  const arm = [0, 0, 5, 7, 9][level] + boost;
-  const core = level === 4 ? 3 : 2;
-  return (
-    `<g fill="${k.flare[level]}" opacity=".75">${r(-arm, -1, arm * 2, 2)}${r(-1, -arm, 2, arm * 2)}</g>` +
-    `<g fill="${k.mag[level]}"${level === 4 ? ' class="tw"' : ""}>${r(-core, -core, core * 2, core * 2)}${level > 2 ? r(-core - 2, -1, core * 2 + 4, 2) + r(-1, -core - 2, 2, core * 2 + 4) : ""}</g>`
-  );
+  const cross = (arm, half, core) => r(-arm, -half, arm * 2, half * 2) + r(-half, -arm, half * 2, arm * 2) + r(-core, -core, core * 2, core * 2);
+  const shape = [() => r(-1, -1, 2, 2), () => r(-2, -2, 4, 4), () => cross(4, 1, 3), () => cross(7, 1, 3) + r(-5, -2, 10, 4) + r(-2, -5, 4, 10), () => cross(10, 1, 4) + r(-7, -2, 14, 4) + r(-2, -7, 4, 14)][level]();
+  return `<g fill="${k.mag[level]}">${shape}</g>`;
 }
 
 export function sky(mode, { gh }) {
@@ -64,74 +61,58 @@ export function sky(mode, { gh }) {
   const night = mode === "night";
   const css = [];
   const n = gh.weeks.length;
-  const angle = (w) => EDGE - ((w + 0.5) / n) * (EDGE - (180 - EDGE)); // degrees, 180 left, 0 right
+  const angle = (w) => EDGE - ((w + 0.5) / n) * (EDGE * 2 - 180); // degrees, 180 left, 0 right
   const on = (r, deg) => [C.x + Math.cos(rad(deg)) * r, C.y - Math.sin(rad(deg)) * r];
   const when = (w) => SWEEP[0] + ((w + 0.5) / n) * (SWEEP[1] - SWEEP[0]);
   const ringOf = (weekday) => RING.first + weekday * RING.pitch;
 
-  // ------------------------------------------------ the dome and its chart
+  // ------------------------------------------------ the dome and its slices
   const half = (r) => `M${C.x - r} ${GROUND + 10}V${C.y}A${r} ${r} 0 0 1 ${C.x + r} ${C.y}V${GROUND + 10}z`; // down to the hills
-  const arc = (r) => `M${n2(on(r, EDGE + 1)[0])} ${n2(on(r, EDGE + 1)[1])}A${r} ${r} 0 0 1 ${n2(on(r, 179 - EDGE)[0])} ${n2(on(r, 179 - EDGE)[1])}`;
-  let chart =
-    `<path d="${half(RIM)}" fill="url(#dome)"/>` +
-    `<path d="${half(RIM)}" fill="url(#dusk)"/>` +
-    `<g fill="none" stroke="${k.ring}" stroke-width="1">` +
-    [0, 1, 2, 3, 4, 5, 6].map((d) => `<path d="${arc(ringOf(d))}" stroke-dasharray="1 5"/>`).join("") +
-    `<path d="M${C.x - RIM} ${GROUND + 6}V${C.y}A${RIM} ${RIM} 0 0 1 ${C.x + RIM} ${C.y}V${GROUND + 6}" stroke-width="2"/><path d="${arc(RING.first - 18)}"/></g>`;
-
-  // months round the rim, each over the middle of its own weeks
+  const inner = RING.first - 20;
+  const arc = (r) => `M${n2(on(r, EDGE)[0])} ${n2(on(r, EDGE)[1])}A${r} ${r} 0 0 1 ${n2(on(r, 180 - EDGE)[0])} ${n2(on(r, 180 - EDGE)[1])}`;
+  /** One month, from the inner arch to the rim, between two angles. */
+  const slice = (a, b) => {
+    const p = [on(inner, a), on(RIM, a), on(RIM, b), on(inner, b)].map(([x, y]) => `${n2(x)} ${n2(y)}`);
+    return `M${p[0]}L${p[1]}A${RIM} ${RIM} 0 0 1 ${p[2]}L${p[3]}A${inner} ${inner} 0 0 0 ${p[0]}z`;
+  };
+  const byMonth = new Map();
+  for (const d of gh.weeks.flat()) byMonth.set(d.date.slice(0, 7), (byMonth.get(d.date.slice(0, 7)) ?? 0) + d.count);
   const marks = [];
   gh.weeks.forEach((week, w) => {
     const m = week[0].date.slice(0, 7);
     if (w === 0 || m !== gh.weeks[w - 1][0].date.slice(0, 7)) marks.push({ w, m });
   });
+  const span = (i) => [i ? when(marks[i].w - 0.5) : SWEEP[0], marks[i + 1] ? when(marks[i + 1].w - 0.5) : SWEEP[1]];
+
+  let chart = `<path d="${half(RIM)}" fill="${k.dome}"/>`;
+  let months = "";
   marks.forEach((mark, i) => {
     const end = marks[i + 1]?.w ?? n;
-    if (i) {
-      const [x1, y1] = on(RIM - 7, angle(mark.w - 0.5));
-      const [x2, y2] = on(RIM + 5, angle(mark.w - 0.5));
-      chart += `<path d="M${n2(x1)} ${n2(y1)}L${n2(x2)} ${n2(y2)}" stroke="${k.tick}" stroke-width="2"/>`;
-    }
+    const d = slice(i ? angle(mark.w - 0.5) : EDGE, marks[i + 1] ? angle(end - 0.5) : 180 - EDGE);
+    chart += `<path d="${d}" fill="${k.slice[i % 2]}"/>`;
+    // lit while the telescope looks at it
+    css.push(stepKeyframes(`lit${i}`, LOOP, [span(i)]));
+    chart += `<path d="${d}" fill="${k.lit}" fill-opacity="${k.litOp}" opacity="0" style="${anim(`lit${i}`, LOOP, { timing: "step-end" })}"/>`;
     if (end - mark.w < 3) return;
     const mid = angle((mark.w + end - 1) / 2);
-    const [x, y] = on(RIM + 10, mid);
-    chart += `<text class="m" transform="translate(${n2(x)} ${n2(y)}) rotate(${n2(90 - mid)})" text-anchor="middle" font-size="12" letter-spacing="1.6" fill="${t.mute}">${MONTHS[Number(mark.m.slice(5)) - 1]}</text>`;
+    const total = byMonth.get(mark.m) ?? 0;
+    const turned = ([x, y]) => `transform="translate(${n2(x)} ${n2(y)}) rotate(${n2(90 - mid)})" text-anchor="middle"`;
+    months += `<text class="m" ${turned(on(RIM + 9, mid))} font-size="17" fill="${total ? t.ink : t.faint}">${num(total)}</text>`;
+    months += `<text class="m" ${turned(on(RIM + 28, mid))} font-size="11.5" letter-spacing="1.6" fill="${t.mute}">${MONTHS[Number(mark.m.slice(5)) - 1]}</text>`;
   });
+  chart +=
+    `<path d="${half(RIM)}" fill="url(#dusk)"/>` +
+    `<g fill="none" stroke="${k.ring}" stroke-width="2"><path d="M${C.x - RIM} ${GROUND + 6}V${C.y}A${RIM} ${RIM} 0 0 1 ${C.x + RIM} ${C.y}V${GROUND + 6}"/><path d="${arc(inner)}" stroke-width="1"/></g>` +
+    months;
 
   // ------------------------------------------------------------ the stars
-  const totals = gh.weeks.map((week) => week.reduce((s, d) => s + d.count, 0));
-  const peak = Math.max(1, ...totals);
-  const most = Math.max(1, gh.brightest?.count ?? 1);
-  const best = gh.weeks.map((week) => week.reduce((a, d) => (d.count > (a?.count ?? 0) ? d : a), null));
-  let clouds = "";
   let stars = "";
   gh.weeks.forEach((week, w) => {
-    css.push(stepKeyframes(`c${w}`, LOOP, [[when(w), LOOP - 0.5]], "opacity", 1, k.dim));
-    const lit = `style="${anim(`c${w}`, LOOP, { timing: "step-end" })}"`;
-    const deg = angle(w);
-    if (totals[w]) {
-      const [x, y] = on(ringOf(3) + Math.sin(w * 1.3) * 26, deg);
-      const share = (totals[w] / peak) ** 0.6;
-      clouds += `<circle ${lit} cx="${n2(x)}" cy="${n2(y)}" r="${n2(44 + share * 46)}" fill="url(#neb${w % 3})" fill-opacity="${n2(share)}"/>`;
-    }
-    let g = "";
-    if (best[w] && best[w - 1]) {
-      const [x1, y1] = on(ringOf(best[w - 1].weekday), angle(w - 1));
-      const [x2, y2] = on(ringOf(best[w].weekday), deg);
-      g += `<path d="M${n2(x1)} ${n2(y1)}L${n2(x2)} ${n2(y2)}" stroke="${k.line}" stroke-width="1.4" opacity=".6"/>`;
-    }
-    for (const d of week) {
-      const [x, y] = on(ringOf(d.weekday), deg);
-      if (d.level >= 3) g += `<circle cx="${n2(x)}" cy="${n2(y)}" r="${d.level === 4 ? 17 : 11}" fill="url(#halo${d.level})"/>`;
-      g += star(k, d.level, x, y, d.level === 4 ? Math.round((d.count / most) * 4) : 0);
-    }
-    stars += `<g ${lit}>${g}</g>`;
+    for (const d of week) stars += star(k, d.level, ...on(ringOf(d.weekday), angle(w)));
   });
-  css.push(`@keyframes tw{0%,100%{opacity:1}50%{opacity:.4}}.tw{${anim("tw", 2.6, { timing: "ease-in-out" })}}`);
+  stars = `<g shape-rendering="crispEdges">${stars}</g>`;
 
   // --------------------------------------------- what the telescope reads
-  const byMonth = new Map();
-  for (const d of gh.weeks.flat()) byMonth.set(d.date.slice(0, 7), (byMonth.get(d.date.slice(0, 7)) ?? 0) + d.count);
   const read = (id, value, label, spans, rest) => {
     css.push(stepKeyframes(id, LOOP, spans));
     return (
@@ -142,9 +123,7 @@ export function sky(mode, { gh }) {
   };
   let counter = read("all", gh.total, "CONTRIBUTIONS IN A YEAR", [[0, SWEEP[0]], [SWEEP[1], LOOP]], 1);
   marks.forEach((mark, i) => {
-    const a = i ? when(mark.w - 0.5) : SWEEP[0];
-    const b = marks[i + 1] ? when(marks[i + 1].w - 0.5) : SWEEP[1];
-    counter += read(`mo${i}`, byMonth.get(mark.m) ?? 0, `${LONG[Number(mark.m.slice(5)) - 1]} ${mark.m.slice(0, 4)}`, [[a, b]], 0);
+    counter += read(`mo${i}`, byMonth.get(mark.m) ?? 0, `${LONG[Number(mark.m.slice(5)) - 1]} ${mark.m.slice(0, 4)}`, [span(i)], 0);
   });
 
   // --------------------------------------------------- the hill, at night
@@ -167,9 +146,9 @@ export function sky(mode, { gh }) {
     `<rect x="${C.x - 150}" y="${GROUND - 6}" width="300" height="2" fill="${k.edge}"/></g>`;
 
   // the telescope on its tripod; the tube follows the beam
-  const turn = [[0, `rotate(${-EDGE}deg)`], [SWEEP[0], `rotate(${-EDGE}deg)`], [SWEEP[1], `rotate(${EDGE - 180}deg)`], [LOOP - 3, `rotate(${EDGE - 180}deg)`, "ease-in-out"], [LOOP - 0.5, `rotate(${-EDGE}deg)`], [LOOP, `rotate(${-EDGE}deg)`]];
+  const turn = [[0, `rotate(${-EDGE}deg)`], [SWEEP[0], `rotate(${-EDGE}deg)`], [SWEEP[1], `rotate(${EDGE - 180}deg)`], [LOOP - 2, `rotate(${EDGE - 180}deg)`, "ease-in-out"], [LOOP - 0.4, `rotate(${-EDGE}deg)`], [LOOP, `rotate(${-EDGE}deg)`]];
   css.push(timedKeyframes("turn", LOOP, turn));
-  css.push(timedKeyframes("beam", LOOP, [[0, 0], [0.5, 0], [SWEEP[0], 1], [SWEEP[1], 1], [SWEEP[1] + 0.8, 0], [LOOP, 0]], "opacity"));
+  css.push(timedKeyframes("beam", LOOP, [[0, 0], [0.3, 0], [SWEEP[0], 1], [SWEEP[1], 1], [SWEEP[1] + 0.6, 0], [LOOP, 0]], "opacity"));
   const turning = `style="transform:rotate(-52deg);${anim("turn", LOOP)}"`;
   const beam =
     `<g transform="translate(${C.x} ${C.y})"><g opacity="0" style="${anim("beam", LOOP)}"><g ${turning}>` +
@@ -189,88 +168,67 @@ export function sky(mode, { gh }) {
     size: 64,
     rest: { act: "idle", x: 396 },
     script: [
-      { act: "alert", until: 2.4 },
-      { act: "idle", until: 9 },
-      { act: "scratch", until: 10.4 },
-      { act: "idle", until: 15.6 },
-      { act: "alert", until: 17 },
-      { act: "tired", until: 18.4 },
-      { act: "sleep", until: 26.6 },
-      { act: "tired", until: 27.4 },
+      { act: "alert", until: 2 },
+      { act: "idle", until: 5.4 },
+      { act: "scratch", until: 6.6 },
+      { act: "idle", until: 9.2 },
+      { act: "alert", until: 10.4 },
+      { act: "tired", until: 11.4 },
+      { act: "sleep", until: 15.6 },
+      { act: "tired", until: 16.2 },
       { act: "idle", until: LOOP },
     ],
   });
   css.push(kuro.css);
 
-  // a shooting star, once the year is out
-  css.push(timedKeyframes("shoot", LOOP, [[0, "translate(250px,150px)"], [18.5, "translate(250px,150px)"], [19.5, "translate(470px,262px)"], [LOOP, "translate(470px,262px)"]]));
-  css.push(timedKeyframes("shot", LOOP, [[0, 0], [18.5, 0], [18.7, 1], [19.3, 1], [19.5, 0], [LOOP, 0]], "opacity"));
-  const shooting =
-    `<g opacity="0" style="${anim("shot", LOOP)}"><g style="${anim("shoot", LOOP)}"><g fill="${k.mag[3]}" shape-rendering="crispEdges">` +
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<rect x="${-i * 8}" y="${-i * 4}" width="8" height="${i < 3 ? 4 : 2}" opacity="${n2(1 - i * 0.1)}"/>`).join("") +
-    `</g></g></g>`;
-
   // --------------------------------------- the notes in the two corners
   const b = gh.brightest?.count ? gh.brightest : null;
-  let notes = "";
   const note = (right, y, value, label) => {
     const x = right ? W - 30 : 30;
     const end = right ? ' text-anchor="end"' : "";
-    return `<text class="m" x="${x}" y="${y}"${end} font-size="24" fill="${t.ink}">${esc(value)}</text><text class="m" x="${x}" y="${y + 18}"${end} font-size="11" letter-spacing="1.4" fill="${t.mute}">${esc(label)}</text>`;
+    return `<text class="m" x="${x}" y="${y}"${end} font-size="24" fill="${t.ink}">${esc(value)}</text><text class="m" x="${x}" y="${y + 18}"${end} font-size="11.5" letter-spacing="1.2" fill="${t.mute}">${esc(label)}</text>`;
   };
-  let bestRight = true;
+  let notes = note(false, 92, `${gh.activeDays} DAYS`, "ACTIVE THIS YEAR") + note(false, 146, `${gh.longestStreak} IN A ROW`, "LONGEST STREAK");
   if (b) {
+    // the busiest day wears a ring, and so does its note
     const w = gh.weeks.findIndex((week) => week.some((d) => d.date === b.date));
     const [sx, sy] = on(ringOf(b.weekday), angle(w));
-    bestRight = sx >= C.x;
-    const x = bestRight ? W - 40 : 40;
-    const show = `style="${anim("bestn", LOOP, { timing: "step-end" })}"`;
-    css.push(stepKeyframes("bestn", LOOP, [[when(w), LOOP - 0.5]], "opacity", 1, 0.25));
-    notes +=
-      `<g ${show}>${note(bestRight, 92, fmt(b.date), `BRIGHTEST NIGHT · ${b.count} IN A DAY`)}` +
-      `<path d="M${x} 122V${n2(Math.max(150, sy - Math.abs(x - sx)))}L${n2(sx + (bestRight ? 13 : -13))} ${n2(sy - 6)}" fill="none" stroke="${k.line}" stroke-width="1.5" stroke-dasharray="4 4"/>` +
-      `<circle cx="${n2(sx)}" cy="${n2(sy)}" r="16" fill="none" stroke="${k.line}" stroke-width="1.5"/></g>`;
+    const ring = (x, y, r) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="${r}" fill="none" stroke="${k.mag[4]}" stroke-width="2.5"/>`;
+    const value = fmt(b.date);
+    notes += note(true, 92, value, `BUSIEST · ${b.count} IN A DAY`) + ring(W - 30 - value.length * 14.6 - 32, 84, 9) + ring(sx, sy, 15);
   }
-  notes += note(!bestRight, 92, `${gh.activeDays} NIGHTS`, "WITH STARS OUT") + note(!bestRight, 146, `${gh.longestStreak} IN A ROW`, "LONGEST STREAK");
 
-  const letters = ["S", "M", "T", "W", "T", "F", "S"]
-    .map((l, d) => [C.x - ringOf(d), C.x + ringOf(d)].map((x) => `<text class="m" x="${x}" y="${GROUND + 28}" text-anchor="middle" font-size="11" fill="${night ? t.faint : "#aab3d8"}">${l}</text>`).join(""))
-    .join("");
-  const foot = `text-anchor="middle" font-size="11" letter-spacing="1.4"`;
+  // what the stars mean, on the ground in front
+  const words = (x, end, colour, text) => `<text class="m" x="${x}" y="${GROUND + 47}" text-anchor="${end}" font-size="12" letter-spacing="1.4" fill="${colour}">${text}</text>`;
   const caption =
-    `<text class="m" x="${C.x - ringOf(3)}" y="${GROUND + 50}" ${foot} fill="${night ? t.mute : "#d5dbf2"}">A YEAR AGO</text>` +
-    `<text class="m" x="${C.x + ringOf(3)}" y="${GROUND + 50}" ${foot} fill="${night ? t.accent : "#ffc861"}">TODAY</text>` +
-    `<text class="m" x="${C.x}" y="${GROUND + 50}" ${foot} fill="${night ? t.mute : "#d5dbf2"}">ONE STAR A DAY · BUSIER BURNS BRIGHTER</text>`;
+    words(30, "start", k.low, "A YEAR AGO") +
+    words(W - 30, "end", k.now, "TODAY") +
+    words(C.x + 12, "end", k.low, "EACH STAR IS A DAY: QUIET") +
+    `<g shape-rendering="crispEdges">${[0, 1, 2, 3, 4].map((l) => star(LOOK.night, l, C.x + 30 + [0, 20, 42, 68, 98][l], GROUND + 43)).join("")}</g>` +
+    words(C.x + 150, "start", k.low, "BUSY");
 
-  const glow = (id, colour, op) => `<radialGradient id="${id}"><stop offset="0" stop-color="${colour}" stop-opacity="${op}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>`;
   return svgDoc({
     width: W,
     height: H,
     title: "The commit sky: a year of contributions",
     desc:
-      `A planetarium dome of the last year on GitHub, one star per day from a year ago on the left horizon to today on the right, brighter for busier days: ${gh.total} contributions over ${gh.activeDays} active days. ` +
-      `The brightest day was ${b ? fmt(b.date) : "none yet"} with ${b ? b.count : 0} contributions; the longest streak was ${gh.longestStreak} days. ` +
-      `A telescope sweeps the year and reads out each month while Kuro the cat keeps watch beside it.`,
+      `A planetarium dome of the last year on GitHub, cut into a slice for each month with its total on the rim. Every day is a star, bigger for busier days, from a year ago on the left to today on the right: ${gh.total} contributions over ${gh.activeDays} active days. ` +
+      `The busiest day was ${b ? fmt(b.date) : "none yet"} with ${b ? b.count : 0} contributions; the longest streak was ${gh.longestStreak} days. ` +
+      `A telescope sweeps the year and lights and reads out each month while Kuro the cat keeps watch beside it.`,
     css: fontCSS(["mono"]) + pulseCSS(anim) + css.join("") + reducedMotion,
     defs:
       frameDefs(t) +
-      `<radialGradient id="dome" gradientUnits="userSpaceOnUse" cx="${C.x}" cy="${C.y}" r="${RIM}"><stop offset=".2" stop-color="${k.dome[0]}"/><stop offset=".62" stop-color="${k.dome[1]}"/><stop offset="1" stop-color="${k.dome[2]}"/></radialGradient>` +
-      `<linearGradient id="dusk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${k.glow}" stop-opacity=".5"/><stop offset=".1" stop-color="${k.glow}" stop-opacity=".2"/><stop offset=".3" stop-color="${k.glow}" stop-opacity="0"/></linearGradient>` +
+      `<linearGradient id="dusk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${k.glow}" stop-opacity="${k.glowOp}"/><stop offset=".22" stop-color="${k.glow}" stop-opacity="0"/></linearGradient>` +
       `<linearGradient id="beam"><stop offset="0" stop-color="${k.beam}" stop-opacity="${k.beamOp}"/><stop offset="1" stop-color="${k.beam}" stop-opacity=".06"/></linearGradient>` +
-      `<clipPath id="under"><path d="${half(RIM)}"/></clipPath>` +
-      k.neb.map((c, i) => glow(`neb${i}`, c, k.nebOp)).join("") +
-      glow("halo3", k.flare[3], 0.45) +
-      glow("halo4", k.flare[4], 0.6) +
       kuroSymbols("s", { rim: k.rim }),
     body:
       frame(t, W, H, { label: night ? "THE COMMIT SKY" : "A STAR ATLAS OF COMMITS", meta: "REDRAWN EVERY MORNING", live: true, seed: 9, clear: [60, 150, W - 120, H] }) +
       chart +
-      `<g clip-path="url(#under)">${clouds}${beam}${shooting}</g>` +
+      beam +
       stars +
       counter +
       notes +
       ground +
-      letters +
       caption +
       scope +
       kuro.body,
