@@ -31,9 +31,10 @@ links to, so no daily commits pile up on `main`.
 
 - Words, the About card, the services, projects, honours, the tech stack: `lib/content.mjs`
 - Pictures: `art/` (one file per picture)
-- The three-panel comic on each project card: `art/comics.mjs`, with the people and
-  props in `art/cast.mjs` and the panel kit in `lib/scene.mjs`; its captions are
-  the `story` lines in `lib/content.mjs`
+- The building on each project card: `art/street.mjs` (walls, roof, the scene on the
+  pavement), with the people and props in `art/cast.mjs` and the drawing kit in
+  `lib/scene.mjs`. The screens in its window are `data/screens/<project>-<n>.jpg`,
+  800 x 500, shown in order
 - Colours: `lib/theme.mjs` for the cards, the top of `art/hero.mjs` for the scene
 - The hero's story (when the plane reaches the mailbox, when the bug gets out):
   the `AT` timeline at the top of `art/hero.mjs`

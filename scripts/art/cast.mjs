@@ -1,4 +1,4 @@
-// The people and props in the comics.
+// The people and props on the street.
 import { art } from "../lib/pixels.mjs";
 
 const HAIR = {
@@ -66,18 +66,6 @@ export const ENVELOPE = art(`
 `);
 export const POST = { W: "#fffaf0", w: "#c9b99a", R: "#ff5d6c", B: "#4f8fe6" };
 
-export const MIRRORS = art(`
-  .....WWWWWWWWWWWWWWWW
-  ....WLbLbLbLbLbLbLbW.
-  ....WbLbLbLbLbLbLbLW.
-  ...WLbLbLbLbLbLbLbW..
-  ...WbLbLbLbLbLbLbLW..
-  ..WLbLbLbLbLbLbLbW...
-  ..WWWWWWWWWWWWWWWW...
-  ...g......g.....g....
-  ..GGGGGGGGGGGGGGGG...
-`);
-
 export const CAR = art(`
   .................RRRBBB..................
   .................rrrbbb..................
@@ -96,19 +84,6 @@ export const CAR = art(`
   ....KKgggKK.................KKgggKK......
   ....KKKKKKK.................KKKKKKK......
   .....KKKKK...................KKKKK.......
-`);
-
-export const HANDSET = art(`
-  XXXXXXX
-  XsssssX
-  XsRsRsX
-  XssRssX
-  XsRsRsX
-  XsssssX
-  XsssssX
-  XXXXXXX
-  XXXoXXX
-  XXXXXXX
 `);
 
 /** Just Kuro's head, for when he only looks in: 13 x 10. */

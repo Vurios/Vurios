@@ -1,6 +1,6 @@
-// The kit the comic panels are drawn with: chunky pixels, printed dots,
-// sunburst rays, and a small timeline helper. Coordinates are panel pixels,
-// four SVG units each, the same size as the hero's.
+// The kit the street is drawn with: chunky pixels, real screens and a small
+// timeline helper. Coordinates are panel pixels, four SVG units each, the
+// same size as the hero's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Pixels } from "./pixels.mjs";
@@ -26,27 +26,6 @@ export class Panel {
   }
   fill(colour) {
     return this.add(`<rect width="${this.w}" height="${this.h}" fill="${colour}"/>`);
-  }
-  /** Printer's dots, growing from nothing at one edge to `max` at the other. */
-  dots(colour, { from = 0, to = 1, max = 8 } = {}) {
-    let out = "";
-    const step = 8;
-    for (let y = 0, i = 0; y <= this.h + step; y += step, i++) {
-      const t = (y / this.h - from) / (to - from);
-      if (t <= 0) continue;
-      out += `<path d="M${i % 2 ? 5 : 0} ${y}H${this.w + 10}" stroke-width="${n2(Math.min(1, t) * max)}"/>`;
-    }
-    return this.add(`<g stroke="${colour}" stroke-linecap="round" stroke-dasharray="0 10">${out}</g>`);
-  }
-  /** Rays bursting out of (x, y), in units. */
-  rays(colour, x, y, n = 12) {
-    let d = "";
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const b = a + Math.PI / n;
-      d += `M${x} ${y}L${n2(x + Math.cos(a) * 500)} ${n2(y + Math.sin(a) * 500)}L${n2(x + Math.cos(b) * 500)} ${n2(y + Math.sin(b) * 500)}z`;
-    }
-    return this.add(`<path d="${d}" fill="${colour}"/>`);
   }
   /** Print a canvas, or a sprite on its own small canvas at (x, y). */
   print(p, attrs = "") {
