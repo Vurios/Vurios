@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-26T04:34:15.301Z",
+  "portfolio": {
+    "source": "live",
+    "projects": 5,
+    "podiums": 3,
+    "honours": 7,
+    "honoursAt": "NASA SPACE APPS CHALLENGE 2026",
+    "internships": 3,
+    "certificates": 6,
+    "deansSince": 2023
+  },
+  "github": {
+    "total": 1303,
+    "private": 1006,
+    "commits": 1292,
+    "activeDays": 110,
+    "longestStreak": 21,
+    "busiest": {
+      "month": "OCT",
+      "year": "2026",
+      "count": 375
+    },
+    "brightest": {
+      "date": "2026-12-25",
+      "weekday": 5,
+      "count": 48,
+      "level": 4
+    },
+    "languages": [
+      {
+        "name": "JavaScript",
+        "color": "#f1e05a",
+        "share": 0.760384504041248
+      },
+      {
+        "name": "TypeScript",
+        "color": "#3178c6",
+        "share": 0.1199975742010817
+      },
+      {
+        "name": "Svelte",
+        "color": "#ff3e00",
+        "share": 0.03939077402309865
+      },
+      {
+        "name": "HTML",
+        "color": "#e34c26",
+        "share": 0.024507217652757447
+      },
+      {
+        "name": "CSS",
+        "color": "#663399",
+        "share": 0.02254961532384136
+      },
+      {
+        "name": "Other",
+        "color": null,
+        "share": 0.0331703147579728
+      }
+    ],
+    "publicRepos": 12,
+    "stars": 1,
+    "lastPush": {
+      "repo": "Portfolio",
+      "at": "2026-12-23T08:47:50Z"
+    },
+    "first": "2025-12-21",
+    "last": "2026-12-26"
+  }
+}
